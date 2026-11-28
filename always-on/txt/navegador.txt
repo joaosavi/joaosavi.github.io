@@ -13,6 +13,14 @@ Instale no seu Chrome a extensão Claude in Chrome (https://chromewebstore.googl
 ## O navegador sem tela 
 O Playwright MCP (https://github.com/microsoft/playwright-mcp) roda na VPS um Chromium (https://www.chromium.org/) headless, um navegador sem tela, para o agente navegar sozinho, sem supervisão. Ligado ao cofre (txt/cofre.txt), ele digita a senha pelo nome do segredo, e o valor não aparece no que ele devolve. 
 
+## Quem dirige o navegador 
+O agente roda num modelo caro e não clica. Ele escreve um roteiro com os passos, o esperado em cada um e onde tirar imagem, e um modelo barato executa: uma sessão `claude -p` (https://code.claude.com/docs/en/headless), o modo sem interface do Claude Code, com o Sonnet (https://www.anthropic.com/claude/sonnet). O executor tem só as ferramentas do navegador e roda em modo `dontAsk`, que recusa tudo fora da lista liberada. Ele devolve uma linha por passo e as imagens das telas, e o agente confere as imagens e decide. As ferramentas do navegador saem das sessões do agente pelo `permissions.deny` da configuração gerenciada da máquina. 
+
+| Para | Como | Tempo |
+| --- | --- | --- | 
+| Percorrer um fluxo, entrar com login, preencher formulário | Roteiro para o executor Sonnet, que devolve o relato e as imagens | 30 s a alguns minutos | 
+| Ver como uma página está, sem clicar | Um script sem modelo abre a página e devolve a imagem | 5 a 10 s |  
+
 ## Por que o Google barra o navegador sem tela 
 O Chromium headless se denuncia. O navegador se apresenta como `HeadlessChrome`, liga a marca de automação que os sites leem, e a conexão vem de um IP de nuvem. No login, o Google lê esses sinais e responde "This browser or app may not be secure", antes mesmo da senha. 
 O Chrome com tela na VPS é o mesmo Chrome do Playwright, rodando de outro jeito: com uma tela virtual, sem a marca de automação, e com a senha digitada por um programa que imita o teclado. Depois do login, a sessão fica guardada na pasta de perfil, e o agente controla esse Chrome pelo mesmo Playwright MCP. Ele é mais pesado e mais trabalhoso de montar, e só vale para site que barra o sem tela. A montagem está em Como deixar a conta Google do agente logada na VPS (txt/google.txt).

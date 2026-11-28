@@ -35,6 +35,15 @@ echo 'from="127.0.0.1,::1" CHAVE_DA_VPS' >> ~/.ssh/authorized_keys
 ```
 
 - Na VPS, prenda a chave do seu computador ao túnel. No `~/.ssh/authorized_keys`, ponha na frente da linha dela: `restrict,port-forwarding,permitlisten="localhost:2222",permitopen="127.0.0.1:7777"`. O `permitlisten` deixa o computador abrir a porta 2222 na VPS, e o `permitopen` deixa a mesma chave abrir o painel do Cockpit (txt/mods.txt). Nenhum outro uso da chave passa. 
+- Na VPS, faça o `sshd` derrubar a sessão que parou de responder. Sem isso, quando o computador dorme ou perde a rede, a sessão morta segura a porta 2222, e o próximo túnel falha com `remote port forwarding failed for listen port 2222`. Com 30 s e 3 perguntas sem resposta, a porta solta em uns 2 minutos. O prefixo `10` põe o arquivo antes dos outros da pasta, porque no `sshd` vale o primeiro valor lido, e o `reload` não derruba as sessões abertas. A última linha mostra `clientaliveinterval 30`: 
+
+bash, na VPS
+```
+printf 'ClientAliveInterval 30\nClientAliveCountMax 3\n' | sudo tee /etc/ssh/sshd_config.d/10-keepalive.conf
+sudo sshd -t && sudo systemctl reload ssh
+sudo sshd -T | grep clientalive
+```
+
 - No computador, abra o túnel: 
 
 bash, no seu computador
