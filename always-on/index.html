@@ -106,6 +106,8 @@ main { min-width: 0; padding: 36px 48px 80px; }
 .page { max-width: 760px; margin: 0 auto; }
 .page[hidden] { display: none; }
 .crumb { font: 500 13px var(--f-body); color: var(--muted); margin-bottom: 10px; }
+/* Ilustração de topo, decorativa (alt vazio). width/height e aspect-ratio reservam o espaço antes do carregamento, sem pulo. */
+.page-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunken); }
 h1 { font: 700 clamp(30px, 4vw, 40px)/1.12 var(--f-display); letter-spacing: -.02em; margin: 0 0 14px; text-wrap: balance; }
 h2 { font: 700 24px/1.25 var(--f-display); letter-spacing: -.01em; margin: 48px 0 12px; text-wrap: balance; }
 h3 { font: 600 18px/1.35 var(--f-body); margin: 30px 0 8px; }
@@ -634,7 +636,7 @@ td code.cp.ok { background: var(--ok-soft); }
 
 <article class="page" id="inicio" data-title="Quickstart">
   <div class="crumb">Começar</div>
-  <h1>Quickstart</h1>
+  <h1>Quickstart</h1><img class="page-art" src="img/inicio.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Este guia põe o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> numa VPS, um servidor virtual alugado que fica ligado 24 horas. Nela roda o orquestrador, uma sessão do Claude Code que recebe os seus pedidos e abre um agente por tarefa. O agente é outra sessão do Claude Code, que trabalha sozinha na pasta do projeto. Você fala com o orquestrador pelo terminal, pelo <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a> e pelo app do Claude, no celular ou no navegador. O app chega à VPS pelo <a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Remote Control</a>, o recurso do Claude Code que liga uma sessão ao app.</p>
 
   <ol class="quick">
@@ -712,7 +714,7 @@ td code.cp.ok { background: var(--ok-soft); }
 <article class="page" id="setup" data-title="Como deixar o Claude Code montar tudo" data-next="" hidden>
   <div class="crumb">Começar</div>
   <h1>Como deixar o Claude Code montar tudo</h1>
-  <div class="page-actions"><a href="txt/setup.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><a href="txt/setup.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/setup.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Abra o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> no seu computador, cole o pedido abaixo e responda às perguntas. O Claude Code monta com você, do começo ao fim, a VPS, o servidor virtual alugado que fica ligado 24 horas. Antes de cada parte da montagem, ele baixa o mini-guia dela neste site.</p>
 
   <div class="code big folded" id="promptBox"><div class="code-head"><span>pedido para o Claude Code</span><button class="copy" data-copy="prompt-text">Copiar pedido</button></div><pre id="prompt-text">Você vai montar comigo, do começo ao fim, o Claude Code Always-On: uma VPS que fica ligada 24 horas com o Claude Code rodando, um orquestrador que abre um agente por tarefa, e canais para eu falar com ele pelo celular. Pense nisso como um produto pronto, igual a um assistente que já vem configurado: existe um padrão, e o padrão entra inteiro, a não ser que eu diga que não quero alguma parte. Eu posso nunca ter feito nada parecido, então explique tudo em português simples. A sessão pode ser longa, e tudo bem.
@@ -822,7 +824,7 @@ Comece pela etapa 1.</pre><button type="button" class="unfold" id="unfold">Ver o
 <article class="page" id="instalador" data-title="Como montar a infra com um comando" hidden>
   <div class="crumb">Começar</div>
   <h1>Como montar a infra com um comando</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="instalador">Copiar para o agente</button><a href="txt/instalador.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="instalador">Copiar para o agente</button><a href="txt/instalador.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/instalador.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O instalador faz numa VPS <a href="https://ubuntu.com/" target="_blank" rel="noopener">Ubuntu</a> o essencial dos passos 6, 7 e 9 de Montar a máquina: o swap, o teto de memória dos agentes, o orquestrador, o vigia do Remote Control, o comando <code>agent</code> e a manutenção automática. O resto são passos opcionais, que você escolhe. Rode na VPS depois dos passos 1 a 5, com o login do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> já feito.</p>
 
   <ol class="flow" aria-label="Do download ao conferido">
@@ -887,7 +889,7 @@ less ~/always-on/install.sh</pre></div>
 <article class="page" id="canais-conseguir" data-title="Como conseguir o bot do Telegram e o número do WhatsApp" hidden>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como conseguir o bot do Telegram e o número do WhatsApp</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="canais-conseguir">Copiar para o agente</button><a href="txt/canais-conseguir.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="canais-conseguir">Copiar para o agente</button><a href="txt/canais-conseguir.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/canais-conseguir.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O bot do <a href="https://telegram.org/" target="_blank" rel="noopener">Telegram</a> se cria em dois minutos pelo <a href="https://t.me/BotFather" target="_blank" rel="noopener">BotFather</a>, o bot do próprio Telegram que cria outros bots. O <a href="https://www.whatsapp.com/" target="_blank" rel="noopener">WhatsApp</a> pede um número que receba um SMS uma vez, e um número de ativação, alugado por alguns minutos, resolve.</p>
 
   <h2>Para que servem os dois canais</h2>
@@ -923,7 +925,7 @@ less ~/always-on/install.sh</pre></div>
 <article class="page" id="canais-ligar" data-title="Como ligar o Telegram e o WhatsApp à máquina" hidden>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como ligar o Telegram e o WhatsApp à máquina</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="canais-ligar">Copiar para o agente</button><a href="txt/canais-ligar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="canais-ligar">Copiar para o agente</button><a href="txt/canais-ligar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/canais-ligar.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O <a href="https://www.whatsapp.com/" target="_blank" rel="noopener">WhatsApp</a> vira uma caixa de entrada de arquivos e mensagens na máquina, a VPS onde o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> roda. Na volta, o agente manda arquivo e aviso para o seu número pelo mesmo WhatsApp. O <a href="https://telegram.org/" target="_blank" rel="noopener">Telegram</a> é outro canal em que o orquestrador avisa você e manda arquivos. O orquestrador é a sessão do Claude Code que recebe os pedidos e distribui as tarefas.</p>
 
   <h2>WhatsApp</h2>
@@ -992,7 +994,7 @@ wacli send file --to &lt;seu-numero&gt; --file relatorio.pdf --caption "relatór
 <article class="page" id="cofre" data-title="Como dar senhas ao agente sem ele ver o valor" hidden>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como dar senhas ao agente sem ele ver o valor</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="cofre">Copiar para o agente</button><a href="txt/cofre.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="cofre">Copiar para o agente</button><a href="txt/cofre.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/cofre.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Um cofre é um gerenciador de senhas. Aqui ele ganha uma conta só do agente, a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina. O agente usa cada senha pelo nome, e o valor não passa pela conversa.</p>
 
   <h2>Como funciona</h2>
@@ -1072,7 +1074,7 @@ sudo systemctl reload caddy</pre></div>
 <article class="page" id="navegador" data-title="Como deixar o agente usar um navegador" hidden>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como deixar o agente usar um navegador</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="navegador">Copiar para o agente</button><a href="txt/navegador.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="navegador">Copiar para o agente</button><a href="txt/navegador.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/navegador.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O agente pode usar três navegadores. Eles diferem em onde rodam, de quem são os logins e se um site que barra robô deixa entrar. Comece pelo primeiro e só monte o terceiro se precisar.</p>
 
   <div class="table-wrap stack"><table>
@@ -1105,7 +1107,7 @@ sudo systemctl reload caddy</pre></div>
 <article class="page" id="ferramentas" data-title="Como dar ao agente e-mail, conectores e ferramentas" hidden>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como dar ao agente e-mail, conectores e ferramentas</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="ferramentas">Copiar para o agente</button><a href="txt/ferramentas.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="ferramentas">Copiar para o agente</button><a href="txt/ferramentas.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/ferramentas.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Depois da montagem básica, ligue os conectores da sua conta do Claude, um e-mail só do agente e as ferramentas de linha de comando. O agente é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina.</p>
 
   <h2>Conectores do claude.ai</h2>
@@ -1128,7 +1130,7 @@ sudo systemctl reload caddy</pre></div>
 <article class="page" id="google" data-title="Como deixar a conta Google do agente logada na VPS" hidden>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como deixar a conta Google do agente logada na VPS</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="google">Copiar para o agente</button><a href="txt/google.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="google">Copiar para o agente</button><a href="txt/google.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/google.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Este é o terceiro navegador de <a href="#navegador">Como deixar o agente usar um navegador</a>. A <a href="https://developers.google.com/workspace/gmail/api" target="_blank" rel="noopener">API do Gmail</a> cobre ler e mandar e-mail. Para o resto da conta Google do agente, como a página da conta, a foto e os serviços sem API, o agente precisa de um navegador logado. Esta página monta um <a href="https://www.google.com/chrome/" target="_blank" rel="noopener">Chrome</a> que fica logado na VPS e que os agentes usam pelo MCP.</p>
 
   <h2>Por que o navegador sem tela não serve</h2>
@@ -1172,7 +1174,7 @@ websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5977</pre></div>
 <article class="page" id="google-apis" data-title="Como ligar as APIs do Google por OAuth" hidden>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como ligar as APIs do Google por OAuth</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="google-apis">Copiar para o agente</button><a href="txt/google-apis.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="google-apis">Copiar para o agente</button><a href="txt/google-apis.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/google-apis.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O agente, a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina, usa o <a href="https://developers.google.com/workspace/calendar/api/guides/overview" target="_blank" rel="noopener">Calendar</a>, o <a href="https://developers.google.com/workspace/tasks" target="_blank" rel="noopener">Tasks</a>, o <a href="https://developers.google.com/workspace/drive/api/guides/about-sdk" target="_blank" rel="noopener">Drive</a>, o <a href="https://developers.google.com/workspace/sheets/api/guides/concepts" target="_blank" rel="noopener">Sheets</a> e o <a href="https://developers.google.com/workspace/docs/api/how-tos/overview" target="_blank" rel="noopener">Docs</a> do Google por um app OAuth seu. OAuth é o login em que você autoriza um app a agir na sua conta, com uma lista de permissões, os escopos, sem entregar a senha. O mesmo caminho vale para o <a href="https://developers.google.com/workspace/gmail/api" target="_blank" rel="noopener">Gmail</a>.</p>
 
   <h2>Qual caminho usar primeiro</h2>
@@ -1270,7 +1272,7 @@ gws schema sheets.spreadsheets.values.update   # os campos de um método, sem to
 <article class="page" id="oracle" data-title="Como conseguir a VPS grátis na Oracle" data-prev="inicio" data-next="preparar" hidden>
   <div class="crumb">Conseguir a máquina</div>
   <h1>Como conseguir a VPS grátis na Oracle</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="oracle">Copiar para o agente</button><a href="txt/oracle.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="oracle">Copiar para o agente</button><a href="txt/oracle.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/oracle.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Uma VPS é um servidor virtual alugado, ligado 24 horas. A <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noopener">Oracle</a> dá uma de graça, sem prazo: uma VM ARM com 2 núcleos e 12 GB de memória, até 200 GB de disco e 10 TB de tráfego de saída por mês. Com a conta Pay As You Go, você continua sem pagar nada dentro desses limites, consegue criar a VM, e ela não é recolhida por ociosidade.</p>
 
   <h2>O vídeo</h2>
@@ -1435,7 +1437,7 @@ sudo iptables -I INPUT &lt;linha-do-REJECT&gt; -p tcp --dport 80 -j ACCEPT</pre>
 <article class="page" id="caminhos" data-title="Quando usar outra máquina" hidden>
   <div class="crumb">Conseguir a máquina</div>
   <h1>Quando usar outra máquina</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="caminhos">Copiar para o agente</button><a href="txt/caminhos.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="caminhos">Copiar para o agente</button><a href="txt/caminhos.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/caminhos.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Uma VPS é um servidor virtual alugado, ligado 24 horas, onde o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> roda. A opção padrão é a <a href="#oracle">VPS grátis na Oracle</a>. Use outra máquina quando a <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noopener">Oracle</a> não serve: sem capacidade na sua região, com um projeto que não roda em ARM, ou quando você já tem uma VPS com folga.</p>
   
 
@@ -1465,7 +1467,7 @@ sudo iptables -I INPUT &lt;linha-do-REJECT&gt; -p tcp --dport 80 -j ACCEPT</pre>
 <article class="page" id="vps" data-title="Como contratar uma VPS paga" data-prev="caminhos" data-next="preparar" hidden>
   <div class="crumb">Conseguir a máquina</div>
   <h1>Como contratar uma VPS paga</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="vps">Copiar para o agente</button><a href="txt/vps.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="vps">Copiar para o agente</button><a href="txt/vps.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/vps.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Uma VPS é um servidor virtual alugado, ligado 24 horas. Contrate uma paga, só para o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a>, quando você aceita pagar ou quando a <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noopener">Oracle</a> está sem capacidade na sua região. A opção sugerida é a <a href="https://www.hostinger.com/br/servidor-vps" target="_blank" rel="noopener">Hostinger</a>, que cobra em reais, usa processador AMD EPYC (x86) e tem data center na América do Sul.</p>
 
   <h2>Qual plano</h2>
@@ -1492,7 +1494,7 @@ sudo iptables -I INPUT &lt;linha-do-REJECT&gt; -p tcp --dport 80 -j ACCEPT</pre>
 <article class="page" id="container" data-title="Como rodar num container de uma VPS sua" data-prev="caminhos" data-next="acesso" hidden>
   <div class="crumb">Conseguir a máquina</div>
   <h1>Como rodar num container de uma VPS sua</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="container">Copiar para o agente</button><a href="txt/container.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="container">Copiar para o agente</button><a href="txt/container.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/container.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Uma VPS é um servidor virtual alugado, ligado 24 horas, e nesta página ela se chama host. Se você já tem uma com folga rodando outros serviços, um container <a href="https://canonical.com/lxd" target="_blank" rel="noopener">LXD</a> dá ao agente um Linux próprio dentro dela, com <a href="https://www.docker.com/" target="_blank" rel="noopener">Docker</a> próprio. O agente é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha nesse Linux. O <code>docker ps</code> do container não mostra os seus serviços, e limites de memória, CPU e disco protegem o resto do host.</p>
 
   <div class="callout danger"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><div><strong class="label">Não faça no host</strong><p>Não rode os passos de <a href="#preparar">Como fazer a config inicial da VPS</a> no host. Eles mudam o hostname e ligam o <a href="https://documentation.ubuntu.com/server/how-to/security/firewalls/" target="_blank" rel="noopener">ufw</a>, o firewall do <a href="https://ubuntu.com/" target="_blank" rel="noopener">Ubuntu</a>, que bloqueia os serviços. Não rode <code>netfilter-persistent save</code>. Não reinicie o host nem o Docker. Meça os serviços antes e depois de cada mudança de rede.</p></div></div>
@@ -1598,7 +1600,7 @@ sudo lxc exec agente -- curl -sI https://github.com</pre></div>
 <article class="page" id="preparar" data-title="Como fazer a config inicial da VPS" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como fazer a config inicial da VPS</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="preparar">Copiar para o agente</button><a href="txt/preparar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="preparar">Copiar para o agente</button><a href="txt/preparar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/preparar.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Na VPS, o servidor virtual alugado onde o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> vai rodar, crie o seu usuário, feche o login por senha e confira as atualizações automáticas. Esta página vale para a <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noopener">Oracle</a> e para a VPS dedicada. No container, pule esta página.</p>
   <p>Se o seu computador usa Linux ou <a href="https://learn.microsoft.com/windows/wsl/" target="_blank" rel="noopener">WSL</a>, crie na VPS o mesmo nome de usuário. Assim os caminhos absolutos das suas configurações, como <code>/home/voce/...</code>, valem lá sem mudança. Se você vem do macOS, troque <code>/Users/voce</code> por <code>/home/voce</code> nas configurações que você levar.</p>
 
@@ -1628,7 +1630,7 @@ sudo systemctl reload ssh</pre></div>
 <article class="page" id="acesso" data-title="Como acessar a VPS por SSH e VS Code" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como acessar a VPS por SSH e VS Code</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="acesso">Copiar para o agente</button><a href="txt/acesso.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="acesso">Copiar para o agente</button><a href="txt/acesso.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/acesso.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O agente é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina, a VPS alugada. O celular fala com ele pelo <a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Remote Control</a>, o recurso que liga uma sessão do Claude Code ao app do Claude, sem SSH. O SSH serve ao terminal, ao <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a> e para abrir no seu navegador o app que roda na máquina.</p>
 
   <h2>O bloco do ~/.ssh/config</h2>
@@ -1683,7 +1685,7 @@ sudo ufw delete allow OpenSSH</pre></div>
 <article class="page" id="ambiente" data-title="Como instalar as ferramentas e levar suas configs" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como instalar as ferramentas e levar suas configs</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="ambiente">Copiar para o agente</button><a href="txt/ambiente.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="ambiente">Copiar para o agente</button><a href="txt/ambiente.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/ambiente.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Instale as ferramentas que todo caminho usa e escolha entre o <a href="https://ubuntu.com/" target="_blank" rel="noopener">Ubuntu</a> padrão e os seus dotfiles, os arquivos de configuração do seu shell e das suas ferramentas. Rode os comandos como o seu usuário, na máquina ou dentro do container.</p>
 
   <h2>Ferramentas básicas</h2>
@@ -1738,7 +1740,7 @@ sudo systemctl restart docker</pre></div>
 <article class="page" id="logins" data-title="Como fazer login no Claude e no GitHub" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como fazer login no Claude e no GitHub</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="logins">Copiar para o agente</button><a href="txt/logins.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="logins">Copiar para o agente</button><a href="txt/logins.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/logins.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Cada máquina faz o próprio login no Claude e no <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>. Os dois logins mostram um link ou um código e esperam você. Rode cada um dentro de um <a href="https://github.com/tmux/tmux" target="_blank" rel="noopener">tmux</a>, um terminal que continua rodando se o SSH cair, para a espera não morrer junto.</p>
   <div class="callout danger"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><div><strong class="label">Não copie as credenciais</strong><p>Não copie o <code>~/.claude/.credentials.json</code> do seu computador. O token de renovação, a credencial que mantém o login vivo, muda a cada renovação, e a primeira máquina que renovar derruba a outra.</p></div></div>
 
@@ -1762,7 +1764,7 @@ git config --global user.email 12345678+voce@users.noreply.github.com</pre></div
 <article class="page" id="codigo" data-title="Como organizar pastas, repos e segredos" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como organizar pastas, repos e segredos</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="codigo">Copiar para o agente</button><a href="txt/codigo.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="codigo">Copiar para o agente</button><a href="txt/codigo.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/codigo.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Clone os repos e leve à mão só os arquivos fora do <a href="https://git-scm.com/" target="_blank" rel="noopener">git</a> que o agente usa. O agente é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina.</p>
 
   <h2>Separar os ambientes</h2>
@@ -1801,7 +1803,7 @@ git config --global user.email 12345678+voce@users.noreply.github.com</pre></div
 <article class="page" id="memoria" data-title="Como pôr teto de memória nos agentes" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como pôr teto de memória nos agentes</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="memoria">Copiar para o agente</button><a href="txt/memoria.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="memoria">Copiar para o agente</button><a href="txt/memoria.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/memoria.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Os agentes são as sessões do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalham na máquina, uma por tarefa. Sem limite, um comando pesado de uma sessão enche a memória da máquina, e as outras sessões e o SSH param junto. Com swap, uma área do disco que serve de memória extra, e um teto de memória para os agentes, só o comando pesado morre, e o orquestrador e o SSH seguem respondendo.</p>
   <p>O <a href="#instalador">instalador</a> faz esta página com um comando. Ela fica para quem monta à mão ou quer entender cada peça.</p>
   <p>Na nossa montagem, num container com 2 núcleos e 7 GB e sem swap, um typecheck com dois <code>tsc</code> de 1 GB cada levou a memória ao limite. Cada conexão SSH passou de 1 segundo para 20 a 77 segundos, e as sessões do app pararam de responder.</p>
@@ -1911,7 +1913,7 @@ EOF</pre></div>
 <article class="page" id="orquestrador" data-title="Como montar o orquestrador e os agentes" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como montar o orquestrador e os agentes</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="orquestrador">Copiar para o agente</button><a href="txt/orquestrador.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="orquestrador">Copiar para o agente</button><a href="txt/orquestrador.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/orquestrador.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O orquestrador é uma sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que fica sempre aberta no app. Você pede a tarefa a ele, e ele abre um agente por tarefa, na pasta do projeto, com teto de RAM próprio. O agente é outra sessão do Claude Code, que faz o trabalho. O orquestrador distribui as tarefas, acompanha os agentes e relata o resultado.</p>
   <p>O <a href="#instalador">instalador</a> faz esta página com um comando. Ela fica para quem monta à mão ou quer entender cada peça.</p>
 
@@ -3095,7 +3097,7 @@ agent stop teste</pre></div>
 <article class="page" id="mods" data-title="Como instalar o Cockpit e o que ele faz" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como instalar o Cockpit e o que ele faz</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="mods">Copiar para o agente</button><a href="txt/mods.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="mods">Copiar para o agente</button><a href="txt/mods.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/mods.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">O <a href="https://github.com/joaosavi/cockpit" target="_blank" rel="noopener">Cockpit</a> é um pacote de 12 mods, extensões que mudam o comportamento do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a>. Os guardas barram os erros comuns de um agente, a sessão que trabalha sozinha numa tarefa. Os instrumentos mostram em que ponto cada sessão está. O instalador não o instala: é um passo opcional, e o recomendado. Instale o pacote inteiro.</p>
 
   <h2>Instalar</h2>
@@ -3183,7 +3185,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now cockpit-pane
 <article class="page" id="manter" data-title="Como deixar a máquina se cuidar sozinha" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como deixar a máquina se cuidar sozinha</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="manter">Copiar para o agente</button><a href="txt/manter.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="manter">Copiar para o agente</button><a href="txt/manter.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/manter.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Timers do <a href="https://systemd.io/" target="_blank" rel="noopener">systemd</a>, tarefas que rodam sozinhas em horário marcado, mantêm a máquina funcionando sem você olhar. Um reinicia as sessões depois da atualização do sistema, outro encerra o agente esquecido, e os outros disparam as tarefas que você agendar. O agente é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> aberta para uma tarefa.</p>
   <p>O <a href="#instalador">instalador</a> faz esta página com um comando. Ela fica para quem monta à mão ou quer entender cada peça.</p>
 
@@ -3209,7 +3211,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now cockpit-pane
 <article class="page" id="provar" data-title="Como provar que tudo funciona" hidden>
   <div class="crumb">Montar a máquina</div>
   <h1>Como provar que tudo funciona</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="provar">Copiar para o agente</button><a href="txt/provar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="provar">Copiar para o agente</button><a href="txt/provar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/provar.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Confira cada item antes de deixar a máquina sozinha. Na nossa montagem, os testes, os servidores MCP e o modo de permissão deram defeito, e a memória falhou dias depois.</p>
   <ul class="checklist">
     <li>A suíte de testes do projeto passa na máquina. Em 2 núcleos, um teste que sobe banco em container estourou o limite padrão de 5s, e três testes de tela reprovaram por lentidão, mas passaram rodando sozinhos.</li>
@@ -3230,7 +3232,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now cockpit-pane
 <article class="page" id="personalizar" data-title="Faça o agente trabalhar do seu jeito" hidden>
   <div class="crumb">Consultar</div>
   <h1>Faça o agente trabalhar do seu jeito</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="personalizar">Copiar para o agente</button><a href="txt/personalizar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="personalizar">Copiar para o agente</button><a href="txt/personalizar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/personalizar.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">As instruções que valem em toda sessão, um repo com a configuração da máquina e os outros serviços que podem rodar nela.</p>
 
   <h2>Instruções para toda sessão</h2>
@@ -3247,7 +3249,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now cockpit-pane
 <article class="page" id="servicos" data-title="Suba seus sites na VPS e saiba na hora quando caem" hidden>
   <div class="crumb">Consultar</div>
   <h1>Suba seus sites na VPS e saiba na hora quando caem</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="servicos">Copiar para o agente</button><a href="txt/servicos.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="servicos">Copiar para o agente</button><a href="txt/servicos.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/servicos.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">A VPS que roda o agente também hospeda os seus sites e serviços. Três ferramentas gratuitas fazem isso sem você configurar servidor web: o <a href="https://coolify.io/" target="_blank" rel="noopener">Coolify</a> sobe cada serviço em <a href="https://www.docker.com/" target="_blank" rel="noopener">Docker</a> com HTTPS, o <a href="https://uptime.kuma.pet/" target="_blank" rel="noopener">Uptime Kuma</a> avisa no <a href="https://telegram.org/" target="_blank" rel="noopener">Telegram</a> quando um site cai, e o <a href="https://beszel.dev/" target="_blank" rel="noopener">Beszel</a> mostra a CPU, a memória e o disco da máquina ao longo do tempo.</p>
 
   <h2>Quanto de memória cada um gasta</h2>
@@ -3287,7 +3289,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now cockpit-pane
 <article class="page" id="baixar" data-title="Pegue qualquer arquivo da VPS, até pelo celular" hidden>
   <div class="crumb">Consultar</div>
   <h1>Pegue qualquer arquivo da VPS, até pelo celular</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="baixar">Copiar para o agente</button><a href="txt/baixar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="baixar">Copiar para o agente</button><a href="txt/baixar.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/baixar.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Pelo terminal, com <code>scp</code>. Pelo celular, num Artifact privado do <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>.</p>
 
   <h2>Pelo terminal</h2>
@@ -3300,7 +3302,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now cockpit-pane
 <article class="page" id="pc" data-title="Abra agentes no seu computador quando a VPS lota" hidden>
   <div class="crumb">Consultar</div>
   <h1>Abra agentes no seu computador quando a VPS lota</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="pc">Copiar para o agente</button><a href="txt/pc.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="pc">Copiar para o agente</button><a href="txt/pc.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/pc.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Quando a memória da VPS acaba, o orquestrador abre o agente no seu computador com <code>agent start &lt;projeto&gt; --host mac "&lt;tarefa&gt;"</code>. O agente roda lá com as mesmas regras, mods e skills da VPS, aparece no app do Claude como os outros e fala com o orquestrador pelo <a href="https://code.claude.com/docs/en/cross-session-messaging" target="_blank" rel="noopener">SendMessage</a>. Funciona no macOS e, no Windows, dentro do <a href="https://learn.microsoft.com/windows/wsl/" target="_blank" rel="noopener">WSL 2</a>.</p>
 
   <ol class="flow" aria-label="Como o agente chega ao computador">
@@ -3395,7 +3397,7 @@ done</pre></div>
 <article class="page" id="dia" data-title="Os comandos que você vai usar todo dia" hidden>
   <div class="crumb">Consultar</div>
   <h1>Os comandos que você vai usar todo dia</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="dia">Copiar para o agente</button><a href="txt/dia.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="dia">Copiar para o agente</button><a href="txt/dia.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/dia.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Os comandos de uso diário, com a máquina já montada. O orquestrador é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que distribui as tarefas, e cada agente é uma sessão aberta só para uma tarefa.</p>
   <div class="table-wrap stack"><table>
     <tr><th>Quero</th><th>Faço</th></tr>
@@ -3419,7 +3421,7 @@ done</pre></div>
 <article class="page" id="problemas" data-title="Algo quebrou? A saída está aqui" hidden>
   <div class="crumb">Consultar</div>
   <h1>Algo quebrou? A saída está aqui</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="problemas">Copiar para o agente</button><a href="txt/problemas.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="problemas">Copiar para o agente</button><a href="txt/problemas.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/problemas.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Procure pelo sintoma na primeira coluna. Quase todos estes problemas aconteceram na nossa montagem. Na tabela, o orquestrador é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que distribui as tarefas, o agente é a sessão que trabalha numa tarefa, e o <a href="https://github.com/joaosavi/cockpit" target="_blank" rel="noopener">Cockpit</a> é o pacote de mods que barra erros comuns.</p>
   <div class="table-wrap stack"><table>
     <tr><th>Sintoma</th><th>Causa</th><th>Conserto</th></tr>
@@ -3459,7 +3461,7 @@ done</pre></div>
 <article class="page" id="seguranca" data-title="Quanto custa e o que pode dar errado" hidden>
   <div class="crumb">Consultar</div>
   <h1>Quanto custa e o que pode dar errado</h1>
-  <div class="page-actions"><button type="button" class="pa-copy" data-agent="seguranca">Copiar para o agente</button><a href="txt/seguranca.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div>
+  <div class="page-actions"><button type="button" class="pa-copy" data-agent="seguranca">Copiar para o agente</button><a href="txt/seguranca.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/seguranca.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Uma máquina que trabalha sozinha 24 horas faz tudo o que as chaves dela permitem. Dê a ela só o necessário.</p>
   <ul>
     <li>Dê ao agente, a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina, só as chaves que ele usa, cada uma revogável sem afetar as suas.</li>
@@ -3473,7 +3475,7 @@ done</pre></div>
 
 <article class="page" id="fontes" data-title="De onde vem cada informação" hidden>
   <div class="crumb">Consultar</div>
-  <h1>De onde vem cada informação</h1>
+  <h1>De onde vem cada informação</h1><img class="page-art" data-src="img/fontes.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
   <p class="lead">Consultadas entre 01 e 22/10/2026. Os números de tempo e memória vêm da nossa montagem.</p>
   <ul class="refs">
     <li><a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Remote Control</a></li>
@@ -3708,6 +3710,8 @@ done</pre></div>
     var id = (location.hash || '#inicio').slice(1);
     var page = pageById(id) || pages[0];
     pages.forEach(function (p) { p.hidden = p !== page; });
+    // A ilustração só baixa quando a página abre: o loading="lazy" do Chrome baixa as 32 mesmo escondidas.
+    page.querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); });
     navLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + page.id); });
     var side = document.querySelector('.nav-group a[href="#' + page.id + '"]');
     var group = side ? side.closest('.nav-group').querySelector('h4').textContent : '';
