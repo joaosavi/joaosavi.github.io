@@ -1,5 +1,5 @@
 # Como montar a infra com um comando  
-O instalador faz numa VPS Ubuntu (https://ubuntu.com/) o essencial dos passos 6, 7 e 9 de Montar a máquina: o swap, o teto de memória dos agentes, o orquestrador, o vigia do Remote Control, o comando `agent` e a manutenção automática. O resto são passos opcionais, que você escolhe. Rode na VPS depois dos passos 1 a 5, com o login do Claude Code (https://claude.com/product/claude-code) já feito. 
+O instalador faz numa VPS Ubuntu (https://ubuntu.com/) o essencial dos passos 6, 7 e 9 de Montar a máquina: o swap, o teto de memória dos agentes, o T3 Code (https://t3.codes) com o orquestrador numa thread, o comando `agent` e o timer que cuida dos agentes. O resto são passos opcionais, que você escolhe. Rode na VPS depois dos passos 1 a 5, com o login do Claude Code (https://claude.com/product/claude-code) já feito. 
 
 - Baixar, get.sh 
 - Ler, install.sh 
@@ -33,22 +33,22 @@ bash, na máquina
 ~/always-on/install.sh --check
 ```
 
-O `config.env` guarda o nome do orquestrador, que vira o nome da sessão no app, e mais quatro valores com padrão: o nome do slice, o tamanho do swap, a memória reservada ao sistema e o comando que avisa você. Cada linha da instalação mostra `ok`, `feito` ou `falta`. O segundo `--check` sai com 0 quando nada falta. 
+O `config.env` guarda o nome do orquestrador, que vira o título da thread dele no T3 Code, e mais cinco valores com padrão: o nome do slice, o tamanho do swap, a memória reservada ao sistema, a porta do T3 Code e o modelo das threads. Cada linha da instalação mostra `ok`, `feito` ou `falta`. O segundo `--check` sai com 0 quando nada falta. 
 
 ## O que ele escreve 
 Esta é a lista inteira. Fora dela, o instalador não cria nem muda nada. `<orquestrador>` e `<slice>` são os valores do `config.env`. 
 
 | Onde | O que | Com sudo |
 | --- | --- | --- | 
-| `/etc/systemd/system` | `<slice>.slice`, o teto de memória. `<orquestrador>.service`, ligado no boot. `sessions-restart`, `sessions-idle` e `rc-watch`, cada um com `.service` e `.timer` | Sim | 
+| `/etc/systemd/system` | `<slice>.slice`, o teto de memória. `t3code.service`, o servidor do T3 Code em `127.0.0.1:3773`, ligado no boot. `agent-tick.service` e `.timer`, de 2 em 2 minutos | Sim | 
 | Swap | `/swapfile` e uma linha no `/etc/fstab`, só se a máquina não tem swap e `SWAP_GB` passa de 0. Num container, nunca | Sim | 
-| Sistema | `/etc/needrestart/conf.d/always-on.conf`, só se o needrestart (https://github.com/liske/needrestart) existe. O linger do seu usuário, pelo `loginctl enable-linger`. O `apt install` de `tmux`, `python3`, `git`, `curl` e `util-linux`, só dos que faltam, e o que cada pacote grava, como o grupo `_ssh` em `/etc/group`. O `systemctl daemon-reload`, `enable` e `start` das units acima | Sim | 
-| `~/.local/bin` | `agent`, `orchestrator-rc`, `orchestrator-context`, `rc-watch`, `memstat`, `sessions-restart` e `sessions-idle`. O `claude`, pelo instalador oficial, só se ele falta, com a pasta `~/.local/share/claude` | Não | 
-| `~/.config/always-on` | `env`, com o nome do orquestrador, o slice e o comando de aviso, e a pasta `pc/`, que o `agent start --host` leva ao seu computador | Não | 
-| Pasta do orquestrador | `~/<orquestrador>/CLAUDE.md`, `projects.json` e `.claude/settings.json`. Criados uma vez: depois, quem edita é você | Não | 
-| Configuração do Claude Code | Em `~/.claude.json` e `~/.claude/settings.json`, só as chaves das telas de primeira vez e a confiança na pasta do orquestrador. Sem isso, o serviço travaria na subida, esperando uma tecla. O Claude Code guarda uma cópia do `~/.claude.json` em `~/.claude/backups` | Não |  
-Rede: o `apt` e o instalador oficial do Claude Code, em `https://claude.ai/install.sh`, quando o `claude` falta. O instalador não abre porta, e nada do que ele monta escuta na rede. 
-Ele não mexe em firewall, SSH, usuários nem Docker, e não instala o que está em Passos opcionais. 
+| Sistema | `/etc/needrestart/conf.d/always-on.conf`, só se o needrestart (https://github.com/liske/needrestart) existe. O `apt install` de `python3`, `git`, `curl`, `jq` e `util-linux`, só dos que faltam, e o que cada pacote grava, como o grupo `_ssh` em `/etc/group`. O `systemctl daemon-reload`, `enable` e `start` das units acima | Sim | 
+| `~/.local/bin` | `agent`, `claude-capped`, `memstat` e `orchestrator-context`. O `t3`, que roda a versão fixa do T3 Code guardada em `~/.local/share/t3code`, com o hash conferido. O `claude`, pelo instalador oficial, só se ele falta, com a pasta `~/.local/share/claude` | Não | 
+| `~/.config/always-on` | `env`, com o nome do orquestrador, o slice, a porta, o modelo e a thread do orquestrador, e a pasta `pc/`, que o seu computador copia no passo Abra agentes no seu computador (txt/pc.txt) | Não | 
+| Pasta do orquestrador | `~/<orquestrador>/CLAUDE.md`, `projects.json`, `hosts.json` e `.claude/settings.json`. Criados uma vez: depois, quem edita é você | Não | 
+| T3 Code e Claude Code | No `~/.local/share/t3code/userdata/settings.json`, só quatro chaves: o Claude pelo `claude-capped`, o modelo padrão, as máquinas ligadas e as atualizações automáticas desligadas. No `~/.claude.json`, só a tela de primeira vez. No T3 Code, o projeto `~/<orquestrador>` e a thread do orquestrador, criada uma vez | Não |  
+Rede: o `apt`, o download do T3 Code no GitHub e o instalador oficial do Claude Code, em `https://claude.ai/install.sh`, quando o `claude` falta. O T3 Code escuta só em `127.0.0.1`, e nenhuma porta abre para fora. 
+Ele não mexe em firewall, SSH, usuários nem Docker, não liga o T3 Connect, que pede a sua conta do T3 (veja Ligar o app (txt/orquestrador.txt)), e não instala o que está em Passos opcionais. 
 
 ## Passos opcionais 
 Cada um tem o próprio mini-guia, com os comandos. Os scripts que eles usam já vêm em `~/always-on/bin`. 
@@ -56,7 +56,7 @@ Cada um tem o próprio mini-guia, com os comandos. Os scripts que eles usam já 
 | Passo | O que dá | Quando vale |
 | --- | --- | --- | 
 | Cockpit (txt/mods.txt) | Mods que barram erros comuns do agente e mostram em que ponto cada sessão está, e o painel no navegador | Recomendado. Instale logo depois do instalador | 
-| Entrada de reserva (txt/orquestrador.txt) | Uma sessão nova do orquestrador pelo app, quando a principal cai, sem SSH | Quando você não quer depender do SSH para voltar | 
+| Seu computador (txt/pc.txt) | Mais vagas de agente, no seu Mac ou no WSL, quando a VPS lota | Quando a fila começa a segurar pedido | 
 | Memória buscável (txt/orquestrador.txt) | O ai-memory, busca na memória de todos os projetos por MCP | Com vários projetos que repetem assunto. Gasta uns 340 MB | 
 | Telegram e WhatsApp (txt/canais-ligar.txt) | Aviso e arquivo entre você e a máquina | Quando quer receber o resultado fora do app | 
 | Cofre (txt/cofre.txt) | Senha entregue ao comando sem o agente ver o valor | Antes de dar ao agente qualquer senha ou token | 
@@ -65,6 +65,7 @@ Cada um tem o próprio mini-guia, com os comandos. Os scripts que eles usam já 
 ## Depois de rodar 
 
 - Projetos. Ponha os seus projetos em `~/<orquestrador>/projects.json`, cada um com a pasta e o teto. O teto é o comando mais pesado do projeto mais uns 500 MB. 
+- Celular. Ligue o T3 Connect, como em Ligar o app (txt/orquestrador.txt), e abra a thread do orquestrador no app. 
 - Cockpit. Instale os mods do Cockpit (txt/mods.txt), o passo opcional recomendado. 
 - Provar. Siga para Como provar que tudo funciona (txt/provar.txt).  
-O instalador pode rodar de novo. Ele grava só o arquivo que falta ou mudou, e o `CLAUDE.md` e o `projects.json` ficam como você deixou. Os scripts estão no GitHub (https://github.com/joaosavi/joaosavi.github.io/tree/main/always-on/scripts).
+O instalador pode rodar de novo. Ele grava só o arquivo que falta ou mudou, e o `CLAUDE.md` e o `projects.json` ficam como você deixou, assim como o `hosts.json`. Os scripts estão no GitHub (https://github.com/joaosavi/joaosavi.github.io/tree/main/always-on/scripts).

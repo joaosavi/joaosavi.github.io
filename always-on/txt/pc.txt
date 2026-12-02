@@ -1,41 +1,45 @@
 # Abra agentes no seu computador quando a VPS lota  
-Quando a memória da VPS acaba, o orquestrador abre o agente no seu computador com `agent start <projeto> --host mac "<tarefa>"`. O agente roda lá com as mesmas regras, mods e skills da VPS, aparece no app do Claude como os outros e fala com o orquestrador pelo SendMessage (https://code.claude.com/docs/en/cross-session-messaging). Funciona no macOS e, no Windows, dentro do WSL 2 (https://learn.microsoft.com/windows/wsl/). 
+Quando as vagas da VPS acabam, o seu computador vira mais vagas. Ele roda o T3 Code (https://t3.codes) como a VPS, e a VPS o liga como ambiente, uma máquina que o T3 dela alcança. O `agent start` abre o agente lá quando a VPS está cheia, numa thread que aparece no app como as outras. Funciona no macOS com Apple Silicon e, no Windows, dentro do WSL 2 (https://learn.microsoft.com/windows/wsl/). 
 
-- Você abre o túnel, no computador, um comando 
-- A VPS copia o harness, rsync para ~/.claude-vps 
-- Clona o repo, no mesmo caminho do home 
-- Abre o agente, tmux com Remote Control 
-- Agente trabalha, e avisa o orquestrador 
-- agent stop, apaga o .env copiado  
+- Instalar, T3 Code e o harness da VPS 
+- Token do Claude, um ano, guardado em arquivo 
+- Túnel, a VPS alcança o T3 do computador 
+- Ligar, t3 environment link 
+- hosts.json, o teto de agentes do computador  
 
-## O desenho segue o VS Code Remote e o DevPod 
-O VS Code Remote SSH (https://code.visualstudio.com/docs/remote/ssh) e o DevPod (https://devpod.sh/docs/how-it-works/overview) instalam um agente próprio na máquina remota pelo SSH e conversam com ele. Aqui o agente remoto é o próprio comando `agent`, copiado para o computador. A VPS manda, e o computador nunca entra na VPS: a chave dele só abre o túnel. 
+## Como fica 
 
-- Harness é o conjunto que faz o agente trabalhar do seu jeito: o `CLAUDE.md` global, o `settings.json`, as skills e os mods do Cockpit (txt/mods.txt). 
-- O harness fica em `~/.claude-vps`, uma configuração separada pelo `CLAUDE_CONFIG_DIR`. A `~/.claude` que você usa no computador fica intocada. 
-- O computador roda um agente por vez e sem teto de memória: o macOS não tem o slice dos agentes.  
+- Harness é o conjunto que faz o agente trabalhar do seu jeito: o `CLAUDE.md` global, o `settings.json`, as skills e os mods do Cockpit (txt/mods.txt). O do computador é uma cópia do da VPS, em `~/.claude-vps`. A `~/.claude` que você usa no computador fica intocada. 
+- A VPS manda, e o computador nunca entra na VPS para receber ordem: o T3 da VPS fala com o T3 do computador pelo túnel que você abre. 
+- O computador não tem o slice dos agentes nem teto de RAM por agente. Quantos agentes rodam lá é o `max_agents` dele no `hosts.json`. 
+- O repo fica no mesmo caminho relativo ao home que na VPS. Na primeira vez, o T3 do computador clona do `origin`, então só projeto com `origin` no git abre lá.  
 
-## Abrir o túnel 
-O túnel é um SSH reverso: a VPS alcança a porta 22 do seu computador pela porta 2222 dela. Ele fica aberto enquanto o terminal estiver aberto, e você só abre quando precisa. 
-
-- No Mac, ligue Ajustes do Sistema > Geral > Compartilhamento > Início de Sessão Remoto. No WSL, instale e ligue o `openssh-server`. 
-- Na VPS, crie a chave dela, se ainda não existe, e veja a parte pública: 
-
-bash, na máquina
-```
-[ -f ~/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
-cat ~/.ssh/id_ed25519.pub
-```
-
-- No computador, autorize essa chave só para quem chega pelo túnel. Troque `CHAVE_DA_VPS` pela linha que o `cat` mostrou: 
+## Instalar 
+O computador precisa do `curl`, do `rsync`, do `jq`, do `git` e do `python3`, e de SSH até a VPS sem senha, com a sua chave. No WSL, o T3 roda como serviço do usuário, então ligue o systemd: `[boot]` e `systemd=true` em `/etc/wsl.conf`, e `wsl --shutdown` no Windows. Com o instalador (txt/instalador.txt) rodado na VPS, o instalador do computador vem dela, na mesma versão: 
 
 bash, no seu computador
 ```
-echo 'from="127.0.0.1,::1" CHAVE_DA_VPS' >> ~/.ssh/authorized_keys
+ssh <usuario>@<ip> cat .config/always-on/pc/install.sh | bash -s -- <usuario>@<ip>
 ```
 
-- Na VPS, prenda a chave do seu computador ao túnel. No `~/.ssh/authorized_keys`, ponha na frente da linha dela: `restrict,port-forwarding,permitlisten="localhost:2222",permitopen="127.0.0.1:7777"`. O `permitlisten` deixa o computador abrir a porta 2222 na VPS, e o `permitopen` deixa a mesma chave abrir o painel do Cockpit (txt/mods.txt). Nenhum outro uso da chave passa. 
-- Na VPS, faça o `sshd` derrubar a sessão que parou de responder. Sem isso, quando o computador dorme ou perde a rede, a sessão morta segura a porta 2222, e o próximo túnel falha com `remote port forwarding failed for listen port 2222`. Com 30 s e 3 perguntas sem resposta, a porta solta em uns 2 minutos. O prefixo `10` põe o arquivo antes dos outros da pasta, porque no `sshd` vale o primeiro valor lido, e o `reload` não derruba as sessões abertas. A última linha mostra `clientaliveinterval 30`: 
+O `pc/install.sh` (scripts/pc/install.sh) instala o Claude Code e a mesma versão do T3 Code da VPS, com o hash conferido, copia da VPS o harness e o `claude-capped`, e sobe o T3 em `127.0.0.1:3773`: um serviço do usuário no Linux, um LaunchAgent no macOS. Ele pode rodar de novo, e roda de novo quando o harness da VPS muda. 
+
+## O token do Claude 
+O `claude setup-token` gera um token de um ano, que o `claude-capped` entrega às threads. No macOS, ele também evita o Keychain, que fica trancado para processo que não nasceu da sua sessão. Gere e grave o token num arquivo só seu: 
+
+bash, no seu computador
+```
+CLAUDE_CONFIG_DIR=~/.claude-vps claude setup-token
+(umask 077; cat > ~/.config/always-on/claude-token)
+```
+
+O segundo comando espera o token: cole e aperte Ctrl+D. Use a mesma conta do Claude da VPS. 
+
+## Abrir o túnel 
+O túnel é um SSH reverso: a VPS alcança o T3 do computador pela porta 3774 dela. A 3773 da VPS já é do T3 de lá. O túnel fica aberto enquanto o terminal estiver aberto. 
+
+- Na VPS, prenda a chave do seu computador ao túnel. No `~/.ssh/authorized_keys`, ponha na frente da linha dela: `restrict,port-forwarding,permitlisten="localhost:3774",permitopen="127.0.0.1:3773",permitopen="127.0.0.1:7777"`. O `permitlisten` deixa o computador abrir a porta 3774 na VPS, e os `permitopen` deixam a mesma chave abrir o app do T3 e o painel do Cockpit (txt/mods.txt). Outro encaminhamento de porta não passa. A chave ainda roda comando na VPS, que o `pc/install.sh` usa para copiar o harness. 
+- Na VPS, faça o `sshd` derrubar a sessão que parou de responder. Sem isso, quando o computador dorme ou perde a rede, a sessão morta segura a porta 3774, e o próximo túnel falha com `remote port forwarding failed for listen port 3774`. Com 30 s e 3 perguntas sem resposta, a porta solta em uns 2 minutos. O prefixo `10` põe o arquivo antes dos outros da pasta, porque no `sshd` vale o primeiro valor lido, e o `reload` não derruba as sessões abertas. A última linha mostra `clientaliveinterval 30`: 
 
 bash, na VPS
 ```
@@ -48,72 +52,52 @@ sudo sshd -T | grep clientalive
 
 bash, no seu computador
 ```
-ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 2222:localhost:22 <usuario>@<ip>
+ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 3774:127.0.0.1:3773 <usuario>@<ip>
 ```
 
-Na VPS, `ssh -p 2222 <usuario-pc>@localhost true` sai com 0 quando o túnel está de pé. 
+## Ligar o computador à VPS 
+O `t3 pair` do computador emite um código de pareamento, que vale 5 minutos. A VPS liga o computador com ele, em full-access, para os agentes de lá rodarem sem pedir permissão: 
 
-## Cadastrar o computador 
-O orquestrador lê os computadores de `~/<orquestrador>/hosts.json`, ao lado do `projects.json`. O campo `tunnel` é o comando que o `agent` mostra quando o túnel está fechado. O campo `panel` guarda o comando que abre o painel no navegador do computador, só para consulta. 
+bash, no seu computador
+```
+t3 pair --label vps
+```
 
-bash, na máquina
+bash, na VPS
+```
+t3 environment link http://127.0.0.1:3774 --pairing-code <Token que o pair mostrou> --access full-access
+t3 environment list
+```
+
+O `list` mostra o computador com o nome da máquina, `reachable` e a data em que a ligação vence, 30 dias depois. Antes disso, repita o `pair` e o `link`. No lugar do túnel, o `link` também aceita o endereço do T3 Connect do computador, quando você o ligou com `t3 connect link` lá. 
+
+## Pôr no hosts.json 
+Na VPS, o computador entra no `~/<orquestrador>/hosts.json` depois da `vps`. O campo `t3` é o nome que o `t3 environment list` mostrou, e o `home` é o home do seu usuário no computador: 
+
+bash, na VPS
 ```
 cat > ~/<orquestrador>/hosts.json <<'EOF'
 {
-  "mac": {
-    "ssh": "<usuario-pc>@localhost",
-    "port": 2222,
-    "max_agents": 1,
-    "tunnel": "ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 2222:localhost:22 <usuario>@<ip>",
-    "panel": "ssh -N -L 7777:127.0.0.1:7777 <usuario>@<ip>"
-  }
+  "vps": { "max_agents": 3 },
+  "mac": { "t3": "<nome do computador>", "home": "/Users/voce", "max_agents": 2 }
 }
 EOF
 ```
 
-## Instalar o harness e fazer o login 
-Com o túnel aberto, na VPS: 
-
-bash, na máquina
-```
-agent host install mac
-agent host login mac
-```
-
-O instalador (txt/instalador.txt) do guia põe em `~/.config/always-on/pc/` os dois arquivos que o computador recebe. Se você montou à mão, baixe os dois: 
-
-bash, na máquina
-```
-mkdir -p ~/.config/always-on/pc
-for f in install.sh CLAUDE.md; do
-  curl -fsSL https://joaosavi.github.io/always-on/scripts/pc/$f -o ~/.config/always-on/pc/$f
-done
-```
-
-O `install` copia o harness e roda no computador o `pc/install.sh`, que instala o que falta (Homebrew (https://brew.sh/) no Mac, apt no WSL), os plugins e as skills. Ele pode rodar de novo. O `login` abre no computador uma tela de login num tmux. No terminal do computador, rode `tmux -L claude-vps-login attach`, abra o link e entre com a mesma conta do claude.ai (https://claude.ai) da VPS. 
-
-Faça o login por esse tmux
-No Mac, o Keychain fica trancado para processos que nascem do SSH. O tmux nasce do SSH, então o Claude Code grava o login em `~/.claude-vps/.credentials.json`, que o agente lê. Login feito num terminal comum do Mac vai para o Keychain, e o agente aberto pela VPS não enxerga. O token do `claude setup-token` não abre Remote Control (https://code.claude.com/docs/en/remote-control), então ele não serve. 
-`agent host status mac` mostra o túnel, a versão do harness, o login, o agente vivo e a memória livre do computador. 
+Num computador de 8 GB, 2 agentes cabem com folga. Cada agente ocupou de 270 a 490 MB num Mac de 8 GB. 
 
 ## Usar 
 
 | Comando, na VPS | O que faz |
 | --- | --- | 
-| `agent start <projeto> --host mac "<tarefa>"` | Copia o harness quando ele mudou, clona o repo e abre o agente. Só projeto com repo git | 
-| `agent start <projeto> --host mac --env "<tarefa>"` | Leva também os `.env` do projeto, com modo 600, pelo SSH | 
-| `agent list`, `agent result`, `agent stop` | Os mesmos da VPS. O `list` mostra a memória do agente com o nome do computador no lugar do teto |  
-
-## Credenciais e memória 
-
-- Use `--env` só quando a tarefa precisa da credencial. O conteúdo vai pelo SSH direto para o arquivo e nunca aparece na tela. O `agent stop` apaga o arquivo copiado. 
-- Com o secret-guard (https://github.com/joaosavi/cockpit) do Cockpit, o agente vê `<hidden:NOME>` no lugar de cada valor do `.env`. 
-- A memória do projeto vai para o computador no `start` e volta no `stop`, sem apagar nada nos dois lados.  
+| `agent start <projeto> "<tarefa>"` | Abre na VPS e, com ela cheia, no computador. Com os dois cheios, o pedido vai à fila | 
+| `agent start <projeto> --host mac "<tarefa>"` | Abre só no computador | 
+| `agent list`, `agent result`, `agent stop` | Os mesmos da VPS. O `list` mostra `T3 de mac` no lugar da RAM | 
+| `agent slots` | As vagas de cada máquina |  
 
 ## Limites 
 
-- A mensagem entre a VPS e o computador passa pelos servidores da Anthropic e chega com o computador ligado e online. 
-- O aviso de sessão ociosa só vale na mesma máquina. O agente do computador avisa o orquestrador por `SendMessage` quando acaba. 
-- Túnel fechado, o `agent` falha e mostra o comando para abrir. O `list` mostra o agente como inacessível e não apaga o estado, porque o agente pode seguir vivo. 
-- O memory-guard (txt/mods.txt) não acha cgroup no Mac e deixa passar tudo. Medido num Mac de 8 GB: o agente ocupou de 270 a 490 MB. 
-- No Windows, use o WSL 2: o Windows nativo não tem tmux nem rsync. O WSL desliga sem terminal aberto, então deixe aberto o terminal do túnel.
+- Com o túnel fechado ou o computador dormindo, o computador sai da conta de vagas e o pedido segue para a fila. O agente que já roda lá fica parado até a volta. 
+- O agente do computador não tem as ferramentas nem as credenciais da VPS. O que faltar, ele diz na resposta final, e o `agent tick` leva ao orquestrador. 
+- O memory-guard (txt/mods.txt) não acha cgroup no Mac e deixa passar tudo. 
+- No Windows, use o WSL 2: o Windows nativo não tem o `rsync`. O WSL desliga sem terminal aberto, então deixe aberto o terminal do túnel.

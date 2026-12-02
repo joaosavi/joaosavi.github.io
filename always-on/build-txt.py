@@ -2,13 +2,47 @@
 """Gera always-on/txt/<id>.txt, um por mini-guia, para o agente do setup ler com curl.
 
 Rode depois de mudar o index.html: python3 always-on/build-txt.py
+
+O nome do produto e a pasta de configuração dos scripts moram só no produto.json. Para trocar:
+  python3 always-on/build-txt.py --produto "Novo Nome" [--pasta novo-nome]
+troca o nome antigo pelo novo no guia, na página inicial do site e nos scripts, e a pasta antiga pela
+nova nos caminhos de configuração (~/.config/<pasta>, ~/<pasta>, ~/claude-<pasta>, <pasta>.conf). O endereço do guia,
+joaosavi.github.io/always-on, não muda: link antigo segue valendo.
 """
 import html
 import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PRODUCT_FILE = HERE / "produto.json"
+
+
+def rename(new_name, new_dir):
+    """Troca o nome e a pasta do produto em todos os arquivos que os citam, e grava o produto.json."""
+    import json
+    cur = json.loads(PRODUCT_FILE.read_text())
+    new_dir = new_dir or re.sub(r"[^a-z0-9]+", "-", new_name.lower()).strip("-")
+    files = [HERE / "index.html", HERE.parent / "index.html", HERE / "build-txt.py"] + \
+        [f for f in (HERE / "scripts").rglob("*") if f.is_file() and "__pycache__" not in f.parts]
+    d = re.escape(cur["pasta"])
+    # Só caminho de configuração: o endereço do guia (/always-on/) fica.
+    paths = re.compile(rf"(\.config/|~/claude-|~/|\$HOME/|HOME / \"\.config\" / \"|conf\.d/){d}(?=[/\"'\s.:)<`,}}]|$)", re.M)
+    for f in files:
+        text = f.read_text()
+        out = text.replace(cur["nome"], new_name)
+        out = paths.sub(lambda m: m.group(1) + new_dir, out)
+        if out != text:
+            f.write_text(out)
+            print(f"{f.relative_to(HERE.parent)}: trocado")
+    PRODUCT_FILE.write_text(json.dumps({"nome": new_name, "pasta": new_dir}, indent=2, ensure_ascii=False) + "\n")
+
+
+if "--produto" in sys.argv:
+    i = sys.argv.index("--produto")
+    pasta = sys.argv[sys.argv.index("--pasta") + 1] if "--pasta" in sys.argv else None
+    rename(sys.argv[i + 1], pasta)
 SKIP = {"script", "style", "svg", "button"}
 # Tags sem fechamento: não entram na pilha, ou a pilha desalinha e o resto da página some.
 VOID = {"input", "br", "img", "hr", "meta", "link", "wbr", "source", "col", "area"}
@@ -120,6 +154,12 @@ for block, pid, title in pages:
     index.append(f"- {pid}: {html.unescape(title)}")
 (HERE / "txt" / "index.txt").write_text("\n".join(index) + "\n")
 print(f"{len(pages)} mini-guias em {HERE / 'txt'}")
+
+# O nome no produto.json é o que o guia mostra: um nome antigo que sobrou num arquivo reprova aqui.
+import json
+product = json.loads(PRODUCT_FILE.read_text())
+if f"<title>Claude Code {product['nome']}</title>" not in src:
+    raise SystemExit(f"o <title> do index.html não traz {product['nome']!r} do produto.json")
 
 # O get.sh baixa os scripts por uma lista fixa, porque o GitHub Pages não lista pasta.
 scripts = HERE / "scripts"

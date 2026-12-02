@@ -9,6 +9,6 @@ Uma conta Gmail só do agente recebe confirmação de cadastro e código de logi
 
 ## Ferramentas úteis 
 
-- `gh`, `jq`, `tmux` e Docker (https://www.docker.com/), que o guia já instala. 
+- `gh`, `jq`, `tmux` e Docker (https://www.docker.com/), que o guia já instala. O tmux (https://github.com/tmux/tmux) segura um comando longo seu quando o SSH cai. 
 - Um gerenciador de linguagem para cada stack, como `uv` para Python (https://www.python.org/) e `nvm` para Node (https://nodejs.org/). Peça ao agente para instalar o que o projeto pedir. 
 - O MCP do Context7 (https://context7.com), que dá ao agente a documentação atual das bibliotecas.

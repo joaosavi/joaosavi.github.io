@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# O binário do Claude Code que o T3 Code chama em cada thread (providerInstances.claudeAgent.config.binaryPath).
+# Sobe o claude de verdade num scope do systemd, no slice dos agentes e com o teto de RAM certo:
+#
+#   thread de agente (o agent start gravou o spec)   o teto do projeto, e o --agent do papel
+#   thread na pasta do orquestrador                   1 GiB
+#   outra thread que você abriu no app                AGENT_DEFAULT_MEMORY (2G)
+#
+# O T3 põe T3CODE_THREAD_ID no ambiente da thread. Sem ele (o T3 só pergunta a versão ou a cota), o
+# claude roda direto. Na máquina sem sudo, ou sem o slice (o seu computador), também.
+set -euo pipefail
+
+CONFIG="$HOME/.config/always-on"
+REAL="${CLAUDE_CAPPED_REAL:-$HOME/.local/bin/claude}"
+# O computador não tem o arquivo env: sem o || true, o sed sai com 2 e o set -e derruba o claude.
+setting() { { sed -n "s/^$1=//p" "$CONFIG/env" 2>/dev/null || true; } | tail -1 | tr -d "'\""; }
+
+# O token de um ano do `claude setup-token`, para a máquina em que o login do navegador não fica guardado.
+if [ -s "$CONFIG/claude-token" ]; then
+    CLAUDE_CODE_OAUTH_TOKEN=$(tr -d '[:space:]' < "$CONFIG/claude-token")
+    export CLAUDE_CODE_OAUTH_TOKEN
+fi
+# As ferramentas de tarefa somem nos modelos novos sem esta variável.
+export CLAUDE_CODE_ENABLE_TODO_TOOLS=1
+
+slice=$(setting AGENT_SLICE)
+slice=${slice:-agents.slice}
+# O slice só aparece em /sys/fs/cgroup com algo dentro, então a existência se confere pelo systemd.
+if [ -z "${T3CODE_THREAD_ID:-}" ] || ! sudo -n true 2>/dev/null ||
+   [ "$(systemctl show -P LoadState "$slice" 2>/dev/null)" != loaded ]; then
+    exec "$REAL" "$@"
+fi
+
+orch=$(setting AGENT_ORCHESTRATOR)
+memory=${AGENT_DEFAULT_MEMORY:-2G}
+unit="thread"
+extra=()
+if spec=$(python3 "$HOME/.local/bin/agent" spec-of-thread "$T3CODE_THREAD_ID" 2>/dev/null); then
+    read -r memory unit role < <(printf '%s' "$spec" | python3 -c \
+        'import json,sys; s=json.load(sys.stdin); print(s["memory"], "agent-" + s["name"], s.get("role") or "")')
+    [ -n "${role:-}" ] && extra=(--agent "$role")
+elif [ -n "$orch" ] && case "$(realpath -m "$PWD")/" in "$(realpath -m "$HOME/$orch")/"*) true ;; *) false ;; esac; then
+    memory=1G
+    unit="orchestrator"
+    # A lista de pedidos do orquestrador mora em ~/.claude/tasks/<orquestrador>, fora da conversa.
+    export CLAUDE_CODE_TASK_LIST_ID="$orch"
+fi
+
+# O sudo -E guarda o ambiente que o T3 monta para a thread (MCP, sessão, CLAUDE_CODE_*), e o PATH vai à
+# parte porque o secure_path do sudo o troca. O setpriv devolve o seu usuário com todos os grupos, como
+# o docker; o --uid do systemd-run deixaria só o grupo principal.
+exec sudo -n -E env "PATH=$PATH" systemd-run --scope -q --collect --unit="$unit-$$" --slice="$slice" \
+    -p MemoryMax="$memory" -p OOMPolicy=continue \
+    setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
+    "$REAL" "${extra[@]}" "$@"

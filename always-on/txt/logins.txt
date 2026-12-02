@@ -12,7 +12,7 @@ tmux new -s login 'claude auth login'
 ```
 
 Abra o link em qualquer aparelho e entre na conta. Se a página mostrar um código, cole no terminal, em "Paste code here if prompted". O tmux fecha quando o login termina. 
-O login vence. Três dias antes, uma sessão aberta no terminal avisa, mas as sessões do app não mostram o aviso. Uma sessão que dura mais que o login para de andar. Para renovar, rode o mesmo comando e reinicie o orquestrador, a sessão que distribui as tarefas, com `sudo systemctl restart <orquestrador>`, mais `<orquestrador>-spawn` se você montou a entrada de reserva. 
+O login vence. Três dias antes, uma sessão aberta no terminal avisa, mas as threads do T3 Code não mostram o aviso, e a thread que roda depois do vencimento falha no primeiro turno. Para renovar, rode o mesmo comando. O T3 sobe o Claude de novo a cada turno, e o turno seguinte já usa o login novo, sem reiniciar nada. 
 
 ## GitHub 
 A máquina ganha uma chave SSH própria, que você revoga sem afetar a sua. 

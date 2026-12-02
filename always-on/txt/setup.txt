@@ -47,23 +47,23 @@ O índice dos ids está em https://joaosavi.github.io/always-on/txt/index.txt. A
 ## O ROTEIRO
 
 ETAPA 1 DE 6: APRESENTAR
-1. Sem mudar nada, olhe o meu computador: o sistema, as chaves em ~/.ssh, os repos git na pasta atual e um nível abaixo, claude --version, claude auth status, claude mcp list e gh auth status. Rode claude remote-control --help: se der erro, a conta não tem Remote Control, e aí me explique o que falta (plano Pro, Max, Team ou Enterprise; no Team, um Owner liga nas configurações de admin) e pare.
-2. Me explique em até quatro linhas o que vou ter no fim: uma VPS ligada 24 horas, um orquestrador no app do Claude que recebe os meus pedidos e abre um agente por tarefa, os agentes trabalhando sozinhos com o meu computador desligado, e avisos pelo Telegram.
+1. Sem mudar nada, olhe o meu computador: o sistema, as chaves em ~/.ssh, os repos git na pasta atual e um nível abaixo, claude --version, claude auth status, claude mcp list e gh auth status. Se claude auth status disser que não há login, me explique que o guia pede um plano Pro, Max, Team ou Enterprise do Claude e pare.
+2. Me explique em até quatro linhas o que vou ter no fim: uma VPS ligada 24 horas, um orquestrador no app do T3 Code que recebe os meus pedidos e abre um agente por tarefa, os agentes trabalhando sozinhos com o meu computador desligado, e avisos pelo Telegram.
 3. Mostre o padrão como lista numerada, cada item com uma frase do que é, e peça "ok" ou comentários por item:
    1. VPS grátis na Oracle: 2 núcleos ARM e 12 GB de memória, sem mensalidade.
-   2. Orquestrador: a sessão que eu vejo no app. Ele recebe os pedidos e abre um agente por tarefa.
+   2. Orquestrador: a thread do T3 Code que eu vejo no app. Ele recebe os pedidos e abre um agente por tarefa, e o pedido que não cabe espera na fila.
    3. Teto de memória: cada agente tem um limite, para um projeto pesado não travar os outros, e o orquestrador segue respondendo com a máquina cheia.
    4. Cockpit: um pacote de travas que esconde senha que aparece na tela, segura comando que vai estourar a memória e pausa antes do limite de uso do plano.
-   5. Manutenção automática: a máquina volta sozinha depois de atualizar o sistema, encerra agente esquecido, e um vigia reinicia o orquestrador quando ele some do app.
+   5. Manutenção automática: a máquina volta sozinha depois de atualizar o sistema, encerra agente esquecido e avisa o orquestrador quando um agente termina.
    6. Telegram: o orquestrador me avisa e me manda arquivo. Não é chat.
    7. WhatsApp: eu encaminho PDF e áudio para um número do agente, e eles chegam na máquina. Pelo mesmo número, o agente me manda arquivo e aviso. Não é chat.
    8. Cofre de senhas: o agente usa as minhas senhas pelo nome, sem o valor aparecer na conversa.
    9. Navegador: o agente usa o meu Chrome, ou um navegador sem tela na própria VPS.
-   10. Sessões em bypass: os agentes trabalham sem pedir permissão a cada passo. É o que deixa eles trabalharem comigo longe.
+   10. Threads em full-access: os agentes trabalham sem pedir permissão a cada passo. É o que deixa eles trabalharem comigo longe.
 
 ETAPA 2 DE 6: CONFIGURAÇÃO GERAL
 Um bloco só, no formato acima:
-A. O nome do agente. Ele vira o nome do orquestrador no app, o usuário Linux da VPS e o nome da máquina. Sugira três nomes curtos e minúsculos, e diga que dá para trocar cada um depois, no plano. As configs levadas do meu computador que apontam para /home/<meu-usuário-local> você reescreve para o usuário novo e testa, sem me perguntar.
+A. O nome do agente. Ele vira o nome da thread do orquestrador no app, o usuário Linux da VPS e o nome da máquina. Sugira três nomes curtos e minúsculos, e diga que dá para trocar cada um depois, no plano. As configs levadas do meu computador que apontam para /home/<meu-usuário-local> você reescreve para o usuário novo e testa, sem me perguntar.
 B. Como o agente entra no meu GitHub: login completo pelo gh com chave SSH da máquina (recomendado), token só de alguns repos, ou não sei.
 C. Com qual nome e e-mail os commits do agente saem: o meu nome com o e-mail noreply do GitHub (recomendado, porque liga o commit à minha conta sem expor o e-mail), o meu e-mail, ou não sei.
 D. Quais repos vão para a VPS. Liste os que achou no meu computador, um por linha, com a data do último commit, e junte os worktrees de um mesmo repo numa linha só. Recomende os que tiveram commit nos últimos 30 dias, e deixe eu acrescentar ou tirar.
@@ -81,12 +81,12 @@ Siga estes mini-guias, nesta ordem, um por vez. Antes de cada um, diga em uma ou
 - ambiente: só as ferramentas do roteiro. Leve do meu computador só o que somar ao trabalho: as skills e os agents de ~/.claude, os plugins e os servidores MCP que não estão no .mcp.json dos repos. Mostre a lista do que achou e leve o que eu não recusar.
 - logins: o Claude e o GitHub, com as respostas de B e C.
 - codigo: as pastas de E, cada uma com um CLAUDE.md curto do contexto dela, os repos de D e os arquivos ignorados que cada repo precisa, um por um, com a minha confirmação de cada arquivo.
-- memoria, orquestrador e manter: rode o instalador, que monta os três de uma vez. Baixe txt/instalador.txt e siga: get.sh, ORCHESTRATOR com o nome de A no config.env, install.sh --check para me mostrar o que ele vai escrever, install.sh, e install.sh --check sem nenhum "falta". Depois, instale o Cockpit pelo txt/mods.txt. Antes, explique em uma linha cada peça, com txt/memoria.txt, txt/orquestrador.txt, txt/mods.txt e txt/manter.txt. O teto do slice é a memória total menos 1 GB do sistema e do Docker, e numa VPS de 12 GB dá uns 11 GB; só aumente SYSTEM_MB se um repo meu sobe container pesado. Depois, preencha o projects.json com os repos de D, cada um com o teto do comando mais pesado dele mais uns 500 MB. Dos mods, explique em uma linha os três que mais pesam: secret-guard, memory-guard e usage-limit. Se o instalador falhar num passo, monte esse passo à mão pelo mini-guia dele e me conte o erro.
+- memoria, orquestrador e manter: rode o instalador, que monta os três de uma vez. Baixe txt/instalador.txt e siga: get.sh, ORCHESTRATOR com o nome de A no config.env, install.sh --check para me mostrar o que ele vai escrever, install.sh, e install.sh --check sem nenhum "falta". Depois, me guie no T3 Connect (t3 connect link --headless, que espera um y e mostra um endereço e um código que eu abro e confirmo na minha conta do T3) e reinicie o t3code. Depois, instale o Cockpit pelo txt/mods.txt. Antes, explique em uma linha cada peça, com txt/memoria.txt, txt/orquestrador.txt, txt/mods.txt e txt/manter.txt. O teto do slice é a memória total menos 1 GB do sistema e do Docker, e numa VPS de 12 GB dá uns 11 GB; só aumente SYSTEM_MB se um repo meu sobe container pesado. Depois, preencha o projects.json com os repos de D, cada um com o teto do comando mais pesado dele mais uns 500 MB. Dos mods, explique em uma linha os três que mais pesam: secret-guard, memory-guard e usage-limit. Se o instalador falhar num passo, monte esse passo à mão pelo mini-guia dele e me conte o erro.
 - provar: a lista inteira de provas, com o reboot depois da minha confirmação.
 
 ETAPA 5 DE 6: CANAIS E FERRAMENTAS
 Tudo aqui é instalado. O que precisa de uma conta minha fica instalado e esperando até eu entregar a conta. Baixe txt/canais-conseguir.txt, txt/canais-ligar.txt, txt/cofre.txt, txt/navegador.txt, txt/ferramentas.txt, txt/google.txt e txt/google-apis.txt.
-1. Explique em três linhas o que Telegram e WhatsApp fazem aqui: trocar aviso e arquivo com a máquina, não conversar. A conversa é pelo app do Claude, que é mais seguro: um número ou um bot de mensagem é uma porta de entrada para ataque. Cada canal só aceita as contas de uma lista.
+1. Explique em três linhas o que Telegram e WhatsApp fazem aqui: trocar aviso e arquivo com a máquina, não conversar. A conversa é pelo app do T3 Code, que é mais seguro: um número ou um bot de mensagem é uma porta de entrada para ataque. Cada canal só aceita as contas de uma lista.
 2. Um bloco com:
    A. O bot do Telegram: eu crio agora com o BotFather (recomendado, leva dois minutos e você me guia), depois, ou não sei.
    B. Quais contas do Telegram falam com o bot: a minha (recomendado), a minha e de outras pessoas, ou não sei.
@@ -97,8 +97,8 @@ Tudo aqui é instalado. O que precisa de uma conta minha fica instalado e espera
 3. Monte na ordem: Telegram, WhatsApp, cofre, navegador, conectores do claude.ai. Para cada um, prove que funciona: o bot me manda uma mensagem e só a minha conta passa; um arquivo que eu encaminho aparece na pasta e o agente me devolve um arquivo pelo WhatsApp; o agente usa um segredo do cofre sem mostrar o valor; o agente abre uma página e me diz o título.
 
 ETAPA 6 DE 6: ENTREGAR
-1. Peça que eu abra o app do Claude, escolha o orquestrador e mande uma tarefa de teste num repo meu. Acompanhe até ele abrir o agente, o agente responder, o aviso chegar no Telegram ou no WhatsApp e o agente ser encerrado.
-2. Feche com um resumo curto: como pedir uma tarefa, como ver os agentes (agent list), que o rc-watch reinicia o orquestrador sozinho quando ele some do app, como abrir um orquestrador novo pela entrada de reserva quando o vigia não bastar, como baixar um arquivo da VPS, como renovar o login quando ele vencer, e o que ficou pendente, como uma conta que eu disse que entrego depois.
+1. Peça que eu abra o app do T3 Code, escolha a thread do orquestrador e mande uma tarefa de teste num repo meu. Acompanhe até ele abrir o agente, o agente responder, o aviso chegar no Telegram ou no WhatsApp e o agente ser encerrado.
+2. Feche com um resumo curto: como pedir uma tarefa pelo app do T3 Code, como ver os agentes e a fila (agent list), que o pedido sem vaga espera e abre sozinho, como baixar um arquivo da VPS, como renovar o login quando ele vencer, e o que ficou pendente, como uma conta que eu disse que entrego depois.
 
 Comece pela etapa 1.
 ```

@@ -1,7 +1,7 @@
 # De onde vem cada informação 
 Consultadas entre 01 e 22/10/2026. Os números de tempo e memória vêm da nossa montagem. 
 
-- Remote Control (https://code.claude.com/docs/en/remote-control) 
+- T3 Code (https://t3.codes) e o `t3 --help` da versão fixa do guia 
 - Message your other Claude Code sessions (https://code.claude.com/docs/en/cross-session-messaging) 
 - Authentication (https://code.claude.com/docs/en/authentication) 
 - Background sessions e agent view (https://code.claude.com/docs/en/agent-view) 

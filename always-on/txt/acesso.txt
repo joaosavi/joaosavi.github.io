@@ -1,5 +1,5 @@
 # Como acessar a VPS por SSH e VS Code  
-O agente é a sessão do Claude Code (https://claude.com/product/claude-code) que trabalha na máquina, a VPS alugada. O celular fala com ele pelo Remote Control (https://code.claude.com/docs/en/remote-control), o recurso que liga uma sessão do Claude Code ao app do Claude, sem SSH. O SSH serve ao terminal, ao VS Code (https://code.visualstudio.com/) e para abrir no seu navegador o app que roda na máquina. 
+O agente é a sessão do Claude Code (https://claude.com/product/claude-code) que trabalha na máquina, a VPS alugada. O celular fala com ele pelo app do T3 Code (https://t3.codes), que chega à VPS pelo T3 Connect, sem SSH. O SSH serve ao terminal, ao VS Code (https://code.visualstudio.com/) e para abrir no seu navegador o app que roda na máquina. 
 
 ## O bloco do ~/.ssh/config 
 Autorize na máquina todas as chaves de onde você vai entrar. No Windows com WSL (https://learn.microsoft.com/windows/wsl/), a chave do Windows e a do WSL são arquivos diferentes, então autorize as duas. Na máquina que já entra, mande a chave pública da outra. No WSL, a chave do Windows fica em `/mnt/c/Users/<seu-usuario-windows>/.ssh`. 

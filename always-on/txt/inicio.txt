@@ -1,5 +1,5 @@
 # Quickstart 
-Este guia põe o Claude Code (https://claude.com/product/claude-code) numa VPS, um servidor virtual alugado que fica ligado 24 horas. Nela roda o orquestrador, uma sessão do Claude Code que recebe os seus pedidos e abre um agente por tarefa. O agente é outra sessão do Claude Code, que trabalha sozinha na pasta do projeto. Você fala com o orquestrador pelo terminal, pelo VS Code (https://code.visualstudio.com/) e pelo app do Claude, no celular ou no navegador. O app chega à VPS pelo Remote Control (https://code.claude.com/docs/en/remote-control), o recurso do Claude Code que liga uma sessão ao app. 
+Este guia põe o Claude Code (https://claude.com/product/claude-code) numa VPS, um servidor virtual alugado que fica ligado 24 horas. Nela roda o orquestrador, uma sessão do Claude Code que recebe os seus pedidos e abre um agente por tarefa. O agente é outra sessão do Claude Code, que trabalha sozinha na pasta do projeto. O orquestrador e os agentes são threads do T3 Code (https://t3.codes), um servidor de agentes que roda na VPS e guarda cada conversa. Você fala com o orquestrador pelo app do T3 Code, no celular ou no navegador, e pelo terminal e pelo VS Code (https://code.visualstudio.com/). O app chega à VPS pelo T3 Connect, a ponte do T3 que liga a VPS ao app sem abrir porta. 
 
 - 1
 Consiga a VPS. 
@@ -9,13 +9,13 @@ Cole o pedido no Claude Code.
 No Claude Code do seu computador, cole o pedido. Ele faz as perguntas da montagem e monta a VPS passo a passo, e só para nos passos que precisam de você. Ver o pedido e o que ele pergunta (txt/setup.txt) 
 - 3
 Peça uma tarefa pelo celular. 
-Abra o claude.ai/code (https://claude.ai/code) ou a aba Code do app, escolha a sessão do orquestrador e escreva a tarefa. Ele abre um agente na pasta do projeto e avisa você quando o agente termina.  
+Abra o app.t3.codes (https://app.t3.codes) ou o app do T3 Code, escolha a thread do orquestrador e escreva a tarefa. Ele abre um agente na pasta do projeto e avisa você quando o agente termina.  
 Para montar à mão, siga Montar a máquina (txt/preparar.txt), do passo 1 ao 10. Os passos 6 a 9 têm um instalador (txt/instalador.txt) de um comando. Se a Oracle não servir, veja Quando usar outra máquina (txt/caminhos.txt). 
 
 ## Como fica no fim 
 
-Você Celular e navegador, app do Claude (txt/orquestrador.txt) Terminal e VS Code, SSH (txt/acesso.txt) Telegram e WhatsApp, aviso e arquivo (txt/canais-ligar.txt)   
-claude.ai. Remote Control
+Você Celular e navegador, app do T3 Code (txt/orquestrador.txt) Terminal e VS Code, SSH (txt/acesso.txt) Telegram e WhatsApp, aviso e arquivo (txt/canais-ligar.txt)   
+T3 Connect. ponte do T3 Code
 , a VPS liga para fora, nenhuma porta aberta  
 A sua VPS, ligada 24 horas 
 
@@ -23,7 +23,7 @@ Espaço dos agentes, com limite de memória (txt/memoria.txt)
 Orquestrador, recebe o pedido, abre e encerra agentes (txt/orquestrador.txt) 
 Agente do site, trabalha num projeto 
 Agente da API, trabalha em outro   
-Vigia do Remote Control, devolve o orquestrador ao app (txt/orquestrador.txt) Travas de segurança, o Cockpit, pacote de mods (txt/mods.txt) Cofre, gerenciador de senhas, usadas pelo nome (txt/cofre.txt) Navegador, o seu Chrome ou o da VPS (txt/navegador.txt)    
+Fila e vagas, o agente espera a vez quando a máquina lota (txt/orquestrador.txt) Travas de segurança, o Cockpit, pacote de mods (txt/mods.txt) Cofre, gerenciador de senhas, usadas pelo nome (txt/cofre.txt) Navegador, o seu Chrome ou o da VPS (txt/navegador.txt)    
 
 ## O que muda para você 
 
@@ -41,11 +41,11 @@ A montagem leva de 1 a 2 horas e é feita uma vez. Depois, cuidar da máquina fi
 
 ## O que você precisa ter 
 
-- Plano Pro, Max, Team ou Enterprise do Claude. O Remote Control não funciona com chave de API, e no Team e no Enterprise um Owner precisa ligar o Remote Control nas configurações de admin do Claude Code. 
+- Plano Pro, Max, Team ou Enterprise do Claude, com o login feito no Claude Code da VPS. 
+- Uma conta no T3 Code, para o T3 Connect levar o app do celular até a VPS. 
 - O Claude Code instalado na máquina que você usa hoje. 
 - Uma chave SSH, o par de arquivos que faz o login no servidor sem senha, e o seu código num repositório git (https://git-scm.com/), de preferência no GitHub (https://github.com/). 
 - Para a Oracle, um cartão no seu nome com US$ 100 de limite. A Oracle pré-autoriza esse valor quando a conta passa para Pay As You Go, o plano pago que mantém a cota grátis sem cobrança. Cartão virtual temporário serve.  
-Para conferir se a conta pode usar o Remote Control, rode `claude remote-control --help`. O comando lista as opções quando pode e responde com erro quando não pode. 
 
 ## Todos os mini-guias 
 

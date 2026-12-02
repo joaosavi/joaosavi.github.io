@@ -1,21 +1,17 @@
 # Algo quebrou? A saída está aqui  
-Procure pelo sintoma na primeira coluna. Quase todos estes problemas aconteceram na nossa montagem. Na tabela, o orquestrador é a sessão do Claude Code (https://claude.com/product/claude-code) que distribui as tarefas, o agente é a sessão que trabalha numa tarefa, e o Cockpit (https://github.com/joaosavi/cockpit) é o pacote de mods que barra erros comuns. 
+Procure pelo sintoma na primeira coluna. Quase todos estes problemas aconteceram na nossa montagem. Na tabela, o orquestrador é a thread do Claude Code (https://claude.com/product/claude-code), no T3 Code (https://t3.codes), que distribui as tarefas, o agente é a thread que trabalha numa tarefa, e o Cockpit (https://github.com/joaosavi/cockpit) é o pacote de mods que barra erros comuns. 
 
 | Sintoma | Causa | Conserto |
 | --- | --- | --- | 
-| A sessão aberta pelo app pede permissão para tudo | O Claude Code ignora `defaultMode: "bypassPermissions"` vindo das configurações do projeto | `--permission-mode bypassPermissions` na linha do `claude`, depois de `remote-control` no modo servidor | 
-| Serviço ativo e nenhuma sessão no app | A sessão está parada numa pergunta de primeira vez | `tmux -L <nome> attach` mostra qual. Rode o comando à mão uma vez | 
-| A sessão aberta pela entrada de reserva pede aprovação | O app troca o bypass por auto nas sessões do modo servidor (issue #87826 (https://github.com/anthropics/claude-code/issues/87826)) | Aprove pelo app, ou abra pelo SSH num tmux `claude --dangerously-skip-permissions --remote-control <orquestrador>2` na pasta | 
-| O app não abre sessão nova | A ponte do modo servidor caiu, ou o app recusou a sessão | Pelo SSH, num tmux (https://github.com/tmux/tmux): `claude --remote-control <nome>` na pasta. A sessão aparece pronta no app | 
-| Um tmux aberto pelo SSH some quando o serviço reinicia | O serviço usa o socket padrão do tmux | Socket próprio, com `tmux -L <nome>`, no serviço | 
-| O segundo agente herda o teto do primeiro | Os dois nasceram no mesmo servidor tmux | Um servidor tmux por agente, como no comando `agent` | 
-| O orquestrador não acha o agente no `ListAgents` | O agente subiu sem `XDG_RUNTIME_DIR`, e o socket dele caiu em `/tmp` | `XDG_RUNTIME_DIR=/run/user/$(id -u)` no `claude`, nunca no tmux | 
-| O agente trava em "trust this folder" | A pasta-mãe confiável não cobre um repo com `.claude` próprio | Marcar a pasta do projeto como confiável antes de abrir, como o `agent start` faz | 
-| A RAM continua ocupada depois de arquivar a sessão no app | Arquivar não encerra o processo | `agent stop <nome>` | 
-| A sessão nova está em outro branch e sem os `.env` | `--spawn worktree` abre a sessão num worktree, uma cópia de trabalho separada do repo, que nasce do branch padrão do remoto, só com arquivos versionados | `--spawn same-dir`, ou `.worktreeinclude` mais `worktree.baseRef: "head"` | 
-| O servidor sumiu e não voltou | Ele sai depois de uns 10 minutos sem rede | O laço do script do serviço | 
-| O app parou de abrir sessão, e o painel mostra `Login expired` | O login do Claude na máquina venceu. Sessão que dura mais que o login para de andar até um login novo | `claude auth login` num tmux, e depois `sudo systemctl restart <orquestrador> <orquestrador>-spawn` | 
-| O orquestrador some do app e não volta depois que a rede volta | A sessão esgotou as tentativas de renovar o login e ficou em `OAuth token unavailable`, sem tentar de novo | O `rc-watch` reinicia o serviço depois de 5 minutos fora. Se ele parou no limite de 3 reinícios em 6 horas, abra a entrada de reserva pelo app, ou rode `rc-watch restart` por SSH | 
+| A thread falha no primeiro turno com `Pass modelSelection: the project has no default model` | O T3 não tem modelo padrão | `defaultModelSelection` no `settings.json` do T3, como o instalador grava, ou `--provider claudeAgent --model <modelo>` no `t3 thread start` | 
+| A thread falha com `Claude Code process exited with code 2 before it started` | O `claude-capped` saiu antes de chamar o `claude`, como com um arquivo de configuração que falta | Rode `~/.local/bin/claude-capped --version` no mesmo usuário: o erro aparece. O log do T3 fica em `~/.local/share/t3code/userdata/logs/server.trace.ndjson` | 
+| O agente roda sem teto, no grupo `t3code.service` | O slice vazio some de `/sys/fs/cgroup`, e um teste pela pasta do slice acha que ele não existe | Conferir o slice pelo systemd, com `systemctl show -P LoadState <slice>.slice`, como o `claude-capped` faz | 
+| `t3 environment link` recusa com `Linked environments is off` | O recurso é de Settings, Labs, e vem desligado nas duas pontas | `"linkedEnvironmentsEnabled": true` no `settings.json` do T3 da VPS e do computador. Os dois instaladores gravam | 
+| O `pc/install.sh` rodado por `ssh ... | bash` para no meio, sem erro | Um `ssh` dentro do script lê o stdin, que é o resto do próprio script | `ssh -n` em todo `ssh` do script | 
+| O `agent start` sai com 75 | Nenhuma máquina tem vaga, e o pedido entrou na fila | Nada a fazer: ele abre no próximo `agent stop`. `agent list` mostra a fila e o motivo de cada máquina | 
+| O `agent stop` sai com 77 | A thread tem mensagem que o agente ainda não leu, e o interrupt a apagaria | Espere o turno acabar, ou `agent stop --force` | 
+| O agente segura a vaga depois de arquivado no app | Arquivar não passa pelo `agent` | O próximo `agent tick` roda o `agent stop`. Na hora, `agent stop <nome>` | 
+| O login do Claude venceu e as threads falham no primeiro turno | Thread que roda depois do vencimento não tem login | `claude auth login` num tmux. O turno seguinte já usa o login novo | 
 | A sessão de uma máquina cai quando a outra renova o login | As duas dividem o mesmo `.credentials.json` | Login próprio em cada máquina | 
 | Um MCP de banco não conecta | O banco de desenvolvimento ficou parado depois do reboot | `docker update --restart unless-stopped` no container do banco | 
 | Um teste que sobe banco estoura 5s | Máquina de 2 núcleos com a suíte inteira em paralelo | Limite de 30s nos testes que sobem container | 
@@ -27,7 +23,7 @@ Procure pelo sintoma na primeira coluna. Quase todos estes problemas aconteceram
 | A extensão Remote-SSH (https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) não aparece no VS Code (https://code.visualstudio.com/) | O `code` chamado do WSL (https://learn.microsoft.com/windows/wsl/) instalou do lado WSL | Instalar pelo VS Code do Windows | 
 | `gh auth login` reclama que não achou navegador | A máquina não tem interface gráfica | Ignorar e digitar o código em github.com/login/device | 
 | O container do LXD (https://canonical.com/lxd) não recebe IP nem sai para a internet | O Docker (https://www.docker.com/) põe o FORWARD em DROP, e a imagem da nuvem fecha o INPUT em REJECT | O serviço `lxd-firewall`, com as regras na ordem da página do container | 
-| Uma ferramenta do projeto some nas sessões do app | O serviço não carregou o `.bashrc` ou o `.zshrc`, onde nvm (https://github.com/nvm-sh/nvm) e afins põem o PATH | `bash -lic` ou `zsh -lic` no `ExecStart` | 
+| Uma ferramenta do projeto some nas threads do app | O `t3code.service` não carrega o `.bashrc` nem o `.zshrc`, onde nvm (https://github.com/nvm-sh/nvm) e afins põem o PATH | A pasta da ferramenta no `Environment=PATH=` da unit, e `sudo systemctl restart t3code` | 
 | O VS Code do Windows recusa a chave | A chave do Windows não está no `authorized_keys` da máquina | Autorizar a chave pública do Windows, como em Acesso por SSH e VS Code | 
 | As regras do firewall somem ou duplicam no reboot | `netfilter-persistent save` grava as regras do Docker junto | Regras num serviço `oneshot` que confere antes de inserir | 
 | Um `lxc list` instalou o LXD | No Ubuntu (https://ubuntu.com/) 24.04, o `lxc` sem o snap é um instalador | Saber antes de rodar num host que importa | 

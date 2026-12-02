@@ -3,17 +3,17 @@ Os comandos de uso diário, com a máquina já montada. O orquestrador é a sess
 
 | Quero | Faço |
 | --- | --- | 
-| Falar com o agente pelo celular ou navegador | Abro o claude.ai/code ou a aba Code do app e escolho a sessão do orquestrador | 
+| Falar com o agente pelo celular ou navegador | Abro o app.t3.codes ou o app do T3 Code e escolho a thread do orquestrador | 
 | Uma tarefa nova num projeto | Peço ao orquestrador, que abre um agente na pasta do projeto | 
-| Ver os agentes vivos | `agent list`, com a RAM de cada um contra o teto | 
-| Encerrar um agente esquecido | `agent stop <nome>`. Arquivar a sessão no app não libera a RAM | 
+| Ver os agentes vivos e a fila | `agent list`, com a máquina, o estado e a RAM de cada um contra o teto, e a fila embaixo | 
+| Ver as vagas de cada máquina | `agent slots` | 
+| Encerrar um agente esquecido | `agent stop <nome>`. O `agent tick` encerra sozinho o parado há 48 horas | 
 | Um terminal na máquina | `ssh agente` | 
-| Ver pelo celular uma sessão do terminal | `/remote-control` dentro dela, ou abro com `claude --rc` | 
-| Ver a tela do orquestrador | `tmux -L <orquestrador> attach`, e saio com Ctrl+b e depois d | 
+| Abrir uma thread nova num projeto, sem agente | No app, escolho o projeto e abro uma thread. Ela roda com 2G de teto | 
 | Ver quanto as sessões usam de memória | `memstat` | 
-| Ver se o orquestrador está ligado ao app | `rc-watch status`, e o histórico com `journalctl -u rc-watch` | 
-| Atualizar o Claude Code | Ele baixa a versão nova sozinho, mas cada sessão roda a versão em que nasceu. `sudo systemctl restart <orquestrador> <orquestrador>-spawn` aplica, e o orquestrador volta na mesma conversa | 
-| Renovar o login do Claude | Quando o app parar de abrir sessão, entro com `ssh agente`, rodo `tmux new -s login 'claude auth login'` e depois `sudo systemctl restart <orquestrador> <orquestrador>-spawn`. Três dias antes de vencer, uma sessão aberta no terminal avisa | 
-| Mudar um servidor MCP | Abro uma sessão nova, que lê a configuração ao começar. Numa sessão antiga, `/mcp` reconecta | 
+| Ver se o T3 Code está de pé | `systemctl status t3code`, e o histórico com `journalctl -u t3code` | 
+| Atualizar o Claude Code | Ele baixa a versão nova sozinho. O T3 sobe o `claude` de novo a cada thread que volta a trabalhar, então o turno seguinte já roda a versão nova | 
+| Renovar o login do Claude | Quando as threads falharem no primeiro turno, entro com `ssh agente` e rodo `tmux new -s login 'claude auth login'`. Três dias antes de vencer, uma sessão aberta no terminal avisa | 
+| Mudar um servidor MCP | A thread lê a configuração quando o T3 sobe o `claude` dela, no turno depois de uns 30 minutos parada, ou numa thread nova | 
 | Abrir o app no navegador | `ssh -L 3000:localhost:3000 agente` e `http://localhost:3000` |  
 Todas as sessões dividem as portas da máquina. Duas sessões subindo o servidor de desenvolvimento ao mesmo tempo disputam a mesma porta.

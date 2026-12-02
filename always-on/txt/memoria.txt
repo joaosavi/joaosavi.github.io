@@ -29,7 +29,7 @@ O swap do host vale para todos
 Os outros serviços do host passam a usar o mesmo swap. Crie o arquivo com a confirmação de quem cuida do host, e meça os serviços antes e depois, como na página do container (txt/container.txt).   
 
 ## O slice dos agentes 
-Um slice do systemd (https://systemd.io/) é um grupo de processos com um teto de memória que vale para tudo que roda dentro dele, somado. O orquestrador, a sessão que recebe os pedidos e abre os agentes, fica no mesmo slice que todos os agentes. Cada agente ganha, ao nascer, um teto próprio abaixo do teto do grupo, e um projeto pesado não come a memória dos outros. 
+Um slice do systemd (https://systemd.io/) é um grupo de processos com um teto de memória que vale para tudo que roda dentro dele, somado. O orquestrador, a thread que recebe os pedidos e abre os agentes, fica no mesmo slice que todos os agentes. Cada agente ganha, ao nascer, um teto próprio abaixo do teto do grupo, e um projeto pesado não come a memória dos outros. 
 Escolha o nome do slice e calcule os números a partir da memória da máquina: 
 
 | Valor | Como calcular |
@@ -53,10 +53,10 @@ EOF
 sudo systemctl daemon-reload
 ```
 
-O serviço do orquestrador entra nesse slice pela linha `Slice=` da unit, o arquivo que define o serviço no systemd, em Como montar o orquestrador e os agentes (txt/orquestrador.txt), e o comando `agent` abre cada agente dentro dele com o teto do projeto. 
+O `claude-capped`, o Claude Code que o T3 Code chama em cada thread, sobe o orquestrador e cada agente dentro desse slice, com o teto de cada um, como em Como montar o orquestrador e os agentes (txt/orquestrador.txt). O servidor do T3 fica fora dele, no `t3code.service`, com teto próprio. 
 
 Sem OOMPolicy=continue
-O padrão do systemd é `stop`: quando o kernel mata um processo do serviço, o systemd derruba o serviço inteiro, com todas as sessões. Ponha `OOMPolicy=continue` em toda unit de sessão. 
+O padrão do systemd é `stop`: quando o kernel mata um processo do serviço, o systemd derruba o serviço inteiro, com todas as sessões. Ponha `OOMPolicy=continue` em toda unit e todo scope de sessão, como o `claude-capped` faz em cada thread. 
 
 ## O comando memstat 
 Este comando mostra quanto cada grupo usa, o alto e o teto de cada um, e a pressão de memória da máquina. Com a nossa máquina travada, a pressão estava em 45%. Em uso normal, ela fica perto de 0%. 
@@ -98,7 +98,8 @@ Cada sessão roda dentro de um teto de memória. O teto vale para a sessão e pa
 | Grupo systemd | Quem roda lá | Alto | Teto |
 |---|---|---|---|
 | `<slice>.slice` | o orquestrador e os agentes somados | <alto> | <teto> |
-| `<slice>.slice/run-*.scope` | um agente aberto pelo `agent start` | | o do projeto, no `projects.json` |
+| `<slice>.slice/agent-*.scope` | um agente aberto pelo `agent start` | | o do projeto, no `projects.json` |
+| `<slice>.slice/orchestrator-*.scope` | a thread do orquestrador | | 1G |
 
 Passou do alto, o grupo inteiro fica lento e empurra memória para o swap. Bateu no teto, o kernel mata o maior processo do grupo, que quase sempre é o comando pesado.
 

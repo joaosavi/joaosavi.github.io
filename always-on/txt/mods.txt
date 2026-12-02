@@ -9,7 +9,7 @@ claude plugin marketplace add joaosavi/cockpit
 claude plugin install cockpit@cockpit
 ```
 
-Reinicie o Claude Code e rode `/cockpit:setup` numa sessão de terminal. Ele faz quatro perguntas, com prévia, e grava a status line, a linha do spinner e o momento de compactar a conversa. As sessões que já rodam pegam os mods com `/reload-plugins`. O orquestrador, a sessão que distribui as tarefas, pega com `sudo systemctl restart <orquestrador>`, mais `<orquestrador>-spawn` se você montou a entrada de reserva. 
+Reinicie o Claude Code e rode `/cockpit:setup` numa sessão de terminal. Ele faz quatro perguntas, com prévia, e grava a status line, a linha do spinner e o momento de compactar a conversa. As sessões que já rodam pegam os mods com `/reload-plugins`. As threads do T3 Code, como a do orquestrador, pegam no turno seguinte, porque o T3 sobe o Claude de novo quando a thread volta a trabalhar. 
 
 ## Guardas 
 Barram o erro antes de ele acontecer. 
@@ -54,7 +54,7 @@ Cria uma pasta de memória da máquina, ao lado da memória de cada projeto. O q
 
 `todo`
 Mostra as tarefas abertas da lista nativa do Claude Code no início da sessão e em cada prompt seu, lembra que pedido novo vira tarefa antes de qualquer ação e arquiva a tarefa concluída. Agrupa as tarefas por estado e ordena cada grupo por prioridade, do P0 ao P2. Nos modelos novos, precisa de `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`, que o serviço do orquestrador já liga.  
-Todo comando do Cockpit também responde em texto, então funciona pelo Remote Control (https://code.claude.com/docs/en/remote-control), no app do celular. 
+Todo comando do Cockpit também responde em texto, então funciona numa thread do T3 Code (https://t3.codes), no app do celular. 
 
 ## O painel como serviço 
 Aberto por uma sessão, o painel fica preso ao grupo de memória dela e cai junto. Rode ele como serviço, no slice dos agentes, e desligue a subida pela sessão. O mod `todo` entra à parte, porque mod novo numa versão do Cockpit não chega com a atualização do pacote: 
