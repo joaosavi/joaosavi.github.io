@@ -33,14 +33,14 @@ bash, na máquina
 ~/always-on/install.sh --check
 ```
 
-O `config.env` guarda o nome do orquestrador, que vira o título da thread dele no T3 Code, e mais cinco valores com padrão: o nome do slice, o tamanho do swap, a memória reservada ao sistema, a porta do T3 Code e o modelo das threads. Cada linha da instalação mostra `ok`, `feito` ou `falta`. O segundo `--check` sai com 0 quando nada falta. 
+O `config.env` guarda o nome do orquestrador, que vira o título da thread dele no T3 Code, e mais seis valores com padrão: o nome do slice, o tamanho do swap, a memória reservada ao sistema, a memória protegida dos serviços, a porta do T3 Code e o modelo das threads. Cada linha da instalação mostra `ok`, `feito` ou `falta`. O segundo `--check` sai com 0 quando nada falta. 
 
 ## O que ele escreve 
 Esta é a lista inteira. Fora dela, o instalador não cria nem muda nada. `<orquestrador>` e `<slice>` são os valores do `config.env`. 
 
 | Onde | O que | Com sudo |
 | --- | --- | --- | 
-| `/etc/systemd/system` | `<slice>.slice`, o teto de memória. `t3code.service`, o servidor do T3 Code em `127.0.0.1:3773`, ligado no boot. `agent-tick.service` e `.timer`, de 2 em 2 minutos | Sim | 
+| `/etc/systemd/system` | `<slice>.slice`, o teto de memória. `services.slice`, o peso de CPU e a memória protegida do servidor do T3 Code e do tick. `t3code.service`, o servidor do T3 Code em `127.0.0.1:3773`, ligado no boot. `agent-tick.service` e `.timer`, de 2 em 2 minutos | Sim | 
 | Swap | `/swapfile` e uma linha no `/etc/fstab`, só se a máquina não tem swap e `SWAP_GB` passa de 0. Num container, nunca | Sim | 
 | Sistema | `/etc/needrestart/conf.d/always-on.conf`, só se o needrestart (https://github.com/liske/needrestart) existe. O `apt install` de `python3`, `git`, `curl`, `jq` e `util-linux`, só dos que faltam, e o que cada pacote grava, como o grupo `_ssh` em `/etc/group`. O `systemctl daemon-reload`, `enable` e `start` das units acima | Sim | 
 | `~/.local/bin` | `agent`, `claude-capped`, `memstat` e `orchestrator-context`. O `t3`, que roda a versão fixa do T3 Code guardada em `~/.local/share/t3code`, com o hash conferido. O `claude`, pelo instalador oficial, só se ele falta, com a pasta `~/.local/share/claude` | Não | 

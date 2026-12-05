@@ -795,7 +795,7 @@ Siga estes mini-guias, nesta ordem, um por vez. Antes de cada um, diga em uma ou
 - ambiente: só as ferramentas do roteiro. Leve do meu computador só o que somar ao trabalho: as skills e os agents de ~/.claude, os plugins e os servidores MCP que não estão no .mcp.json dos repos. Mostre a lista do que achou e leve o que eu não recusar.
 - logins: o Claude e o GitHub, com as respostas de B e C.
 - codigo: as pastas de E, cada uma com um CLAUDE.md curto do contexto dela, os repos de D e os arquivos ignorados que cada repo precisa, um por um, com a minha confirmação de cada arquivo.
-- memoria, orquestrador e manter: rode o instalador, que monta os três de uma vez. Baixe txt/instalador.txt e siga: get.sh, ORCHESTRATOR com o nome de A no config.env, install.sh --check para me mostrar o que ele vai escrever, install.sh, e install.sh --check sem nenhum "falta". Depois, me guie no T3 Connect (t3 connect link --headless, que espera um y e mostra um endereço e um código que eu abro e confirmo na minha conta do T3) e reinicie o t3code. Depois, instale o Cockpit pelo txt/mods.txt. Antes, explique em uma linha cada peça, com txt/memoria.txt, txt/orquestrador.txt, txt/mods.txt e txt/manter.txt. O teto do slice é a memória total menos 1 GB do sistema e do Docker, e numa VPS de 12 GB dá uns 11 GB; só aumente SYSTEM_MB se um repo meu sobe container pesado. Depois, preencha o projects.json com os repos de D, cada um com o teto do comando mais pesado dele mais uns 500 MB. Dos mods, explique em uma linha os três que mais pesam: secret-guard, memory-guard e usage-limit. Se o instalador falhar num passo, monte esse passo à mão pelo mini-guia dele e me conte o erro.
+- memoria, orquestrador e manter: rode o instalador, que monta os três de uma vez. Baixe txt/instalador.txt e siga: get.sh, ORCHESTRATOR com o nome de A no config.env, install.sh --check para me mostrar o que ele vai escrever, install.sh, e install.sh --check sem nenhum "falta". Depois, me guie no T3 Connect (t3 connect link --headless, que espera um y e mostra um endereço e um código que eu abro e confirmo na minha conta do T3) e reinicie o t3code. Depois, instale o Cockpit pelo txt/mods.txt. Antes, explique em uma linha cada peça, com txt/memoria.txt, txt/orquestrador.txt, txt/mods.txt e txt/manter.txt. O teto do slice é a memória total menos 1 GB do sistema e do Docker e menos 512 MB protegidos dos serviços, e numa VPS de 12 GB dá uns 10,5 GB; só aumente SYSTEM_MB se um repo meu sobe container pesado. Depois, preencha o projects.json com os repos de D, cada um com o teto do comando mais pesado dele mais uns 500 MB. Dos mods, explique em uma linha os três que mais pesam: secret-guard, memory-guard e usage-limit. Se o instalador falhar num passo, monte esse passo à mão pelo mini-guia dele e me conte o erro.
 - provar: a lista inteira de provas, com o reboot depois da minha confirmação.
 
 ETAPA 5 DE 6: CANAIS E FERRAMENTAS
@@ -847,13 +847,13 @@ less ~/always-on/install.sh</pre></div>
   <h2>Rodar</h2>
   <div class="code"><div class="code-head"><span>bash, na máquina</span><button class="copy">Copiar</button></div><pre>~/always-on/install.sh
 ~/always-on/install.sh --check</pre></div>
-  <p>O <code>config.env</code> guarda o nome do orquestrador, que vira o título da thread dele no T3 Code, e mais cinco valores com padrão: o nome do slice, o tamanho do swap, a memória reservada ao sistema, a porta do T3 Code e o modelo das threads. Cada linha da instalação mostra <code>ok</code>, <code>feito</code> ou <code>falta</code>. O segundo <code>--check</code> sai com 0 quando nada falta.</p>
+  <p>O <code>config.env</code> guarda o nome do orquestrador, que vira o título da thread dele no T3 Code, e mais seis valores com padrão: o nome do slice, o tamanho do swap, a memória reservada ao sistema, a memória protegida dos serviços, a porta do T3 Code e o modelo das threads. Cada linha da instalação mostra <code>ok</code>, <code>feito</code> ou <code>falta</code>. O segundo <code>--check</code> sai com 0 quando nada falta.</p>
 
   <h2>O que ele escreve</h2>
   <p>Esta é a lista inteira. Fora dela, o instalador não cria nem muda nada. <code>&lt;orquestrador&gt;</code> e <code>&lt;slice&gt;</code> são os valores do <code>config.env</code>.</p>
   <div class="table-wrap stack"><table>
     <tr><th>Onde</th><th>O que</th><th>Com sudo</th></tr>
-    <tr><td data-label="Onde"><code>/etc/systemd/system</code></td><td data-label="O que"><code>&lt;slice&gt;.slice</code>, o teto de memória. <code>t3code.service</code>, o servidor do T3 Code em <code>127.0.0.1:3773</code>, ligado no boot. <code>agent-tick.service</code> e <code>.timer</code>, de 2 em 2 minutos</td><td data-label="Com sudo">Sim</td></tr>
+    <tr><td data-label="Onde"><code>/etc/systemd/system</code></td><td data-label="O que"><code>&lt;slice&gt;.slice</code>, o teto de memória. <code>services.slice</code>, o peso de CPU e a memória protegida do servidor do T3 Code e do tick. <code>t3code.service</code>, o servidor do T3 Code em <code>127.0.0.1:3773</code>, ligado no boot. <code>agent-tick.service</code> e <code>.timer</code>, de 2 em 2 minutos</td><td data-label="Com sudo">Sim</td></tr>
     <tr><td data-label="Onde">Swap</td><td data-label="O que"><code>/swapfile</code> e uma linha no <code>/etc/fstab</code>, só se a máquina não tem swap e <code>SWAP_GB</code> passa de 0. Num container, nunca</td><td data-label="Com sudo">Sim</td></tr>
     <tr><td data-label="Onde">Sistema</td><td data-label="O que"><code>/etc/needrestart/conf.d/always-on.conf</code>, só se o <a href="https://github.com/liske/needrestart" target="_blank" rel="noopener">needrestart</a> existe. O <code>apt install</code> de <code>python3</code>, <code>git</code>, <code>curl</code>, <code>jq</code> e <code>util-linux</code>, só dos que faltam, e o que cada pacote grava, como o grupo <code>_ssh</code> em <code>/etc/group</code>. O <code>systemctl daemon-reload</code>, <code>enable</code> e <code>start</code> das units acima</td><td data-label="Com sudo">Sim</td></tr>
     <tr><td data-label="Onde"><code>~/.local/bin</code></td><td data-label="O que"><code>agent</code>, <code>claude-capped</code>, <code>memstat</code> e <code>orchestrator-context</code>. O <code>t3</code>, que roda a versão fixa do T3 Code guardada em <code>~/.local/share/t3code</code>, com o hash conferido. O <code>claude</code>, pelo instalador oficial, só se ele falta, com a pasta <code>~/.local/share/claude</code></td><td data-label="Com sudo">Não</td></tr>
@@ -1840,7 +1840,7 @@ cat /proc/swaps</pre></div>
   <p>Escolha o nome do slice e calcule os números a partir da memória da máquina:</p>
   <div class="table-wrap"><table>
     <tr><th>Valor</th><th>Como calcular</th></tr>
-    <tr><td><code>&lt;teto&gt;</code></td><td>O total do <code>free -m</code> menos 1 GiB do sistema e do <a href="https://www.docker.com/" target="_blank" rel="noopener">Docker</a>. Desconte mais se os containers do projeto usam mais que isso</td></tr>
+    <tr><td><code>&lt;teto&gt;</code></td><td>O total do <code>free -m</code> menos 1 GiB do sistema e do <a href="https://www.docker.com/" target="_blank" rel="noopener">Docker</a> e menos a memória protegida dos serviços (abaixo, em O slice dos serviços). Desconte mais se os containers do projeto usam mais que isso</td></tr>
     <tr><td><code>&lt;alto&gt;</code></td><td><code>&lt;teto&gt;</code> menos uns 512 MB. Acima dele, o grupo fica lento e empurra memória para o swap antes de bater no teto</td></tr>
     <tr><td><code>&lt;swap-agentes&gt;</code></td><td>Até metade do swap, para sobrar swap ao resto da máquina</td></tr>
     <tr><td>Teto de cada projeto</td><td>Quanto o comando mais pesado do projeto usa, mais uns 500 MB da sessão. Um typecheck grande de TypeScript passa de 1 GB</td></tr>
@@ -1850,25 +1850,45 @@ cat /proc/swaps</pre></div>
 Description=Sessões do Claude Code, com teto de memória somado
 
 [Slice]
+CPUWeight=50
 MemoryHigh=&lt;alto&gt;
 MemoryMax=&lt;teto&gt;
 MemorySwapMax=&lt;swap-agentes&gt;
 EOF
 sudo systemctl daemon-reload</pre></div>
-  <p>O <code>claude-capped</code>, o Claude Code que o T3 Code chama em cada thread, sobe o orquestrador e cada agente dentro desse slice, com o teto de cada um, como em <a href="#orquestrador">Como montar o orquestrador e os agentes</a>. O servidor do T3 fica fora dele, no <code>t3code.service</code>, com teto próprio.</p>
+  <p>O <code>claude-capped</code>, o Claude Code que o T3 Code chama em cada thread, sobe o orquestrador e cada agente dentro desse slice, com o teto de cada um, como em <a href="#orquestrador">Como montar o orquestrador e os agentes</a>. O servidor do T3 fica fora dele, no <code>t3code.service</code>, com teto próprio, no slice dos serviços.</p>
   <div class="callout warn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><div><strong class="label">Sem OOMPolicy=continue</strong><p>O padrão do systemd é <code>stop</code>: quando o kernel mata um processo do serviço, o systemd derruba o serviço inteiro, com todas as sessões. Ponha <code>OOMPolicy=continue</code> em toda unit e todo scope de sessão, como o <code>claude-capped</code> faz em cada thread.</p></div></div>
+
+  <h2>O slice dos serviços</h2>
+  <p>O servidor do T3 Code, o tick e os bots que você puser na máquina precisam responder na hora, com os agentes enchendo a CPU e a memória. Quando falta memória, o kernel tira primeiro a do processo parado há mais tempo, e um bot parado é o primeiro a ir ao swap: o clique seguinte espera o disco trazer a página de volta. O <a href="https://discord.com/developers/docs/interactions/receiving-and-responding" target="_blank" rel="noopener">Discord</a> dá 3 segundos para o bot responder a um clique. Ponha os serviços num slice próprio, com dois valores:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Valor</th><th>O que faz</th></tr>
+    <tr><td><code>CPUWeight</code></td><td>A vez na CPU quando ela falta: 500 nos serviços contra 50 nos agentes, e o serviço roda antes. Não reserva CPU parada</td></tr>
+    <tr><td><code>MemoryLow</code></td><td>Memória protegida: o kernel tira memória dos outros grupos antes de tirar desta. Use o que os serviços usam parados, que o <code>memstat</code> mostra</td></tr>
+  </table></div>
+  <div class="code"><div class="code-head"><span>bash, na máquina</span><button class="copy">Copiar</button></div><pre>sudo tee /etc/systemd/system/services.slice &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Serviços que respondem na hora, com prioridade sobre os agentes
+
+[Slice]
+CPUWeight=500
+MemoryLow=&lt;protegida&gt;
+EOF
+sudo systemctl daemon-reload</pre></div>
+  <p>Em cada unit de serviço, ponha <code>Slice=services.slice</code> na seção <code>[Service]</code> e reinicie a unit: o slice só vale na partida. O instalador faz isso com o <code>t3code.service</code> e o tick, com 512 MB protegidos (<code>SERVICES_MB</code> no <code>config.env</code>). Nome de slice sem hífen: o systemd lê <code>a-b.slice</code> como filho de <code>a.slice</code>.</p>
+  <div class="callout warn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><div><strong class="label">Num container, a proteção depende do host</strong><p>O kernel limita a memória protegida de cada grupo à do grupo de cima. Num container <a href="https://canonical.com/lxd" target="_blank" rel="noopener">LXD</a>, o de cima é o próprio container, que nasce com <code>memory.low</code> zero no host: sem mudar isso, a pressão de memória do host passa por cima do <code>MemoryLow</code> de dentro. No host, grave a soma do <code>MemoryLow</code> de dentro, em bytes, junto das linhas que o <code>raw.lxc</code> já tem: <code>lxc config set &lt;container&gt; raw.lxc 'lxc.cgroup2.memory.low = &lt;bytes&gt;'</code>, que vale na partida, e <code>echo &lt;bytes&gt; | sudo tee /sys/fs/cgroup/lxc.payload.&lt;container&gt;/memory.low</code>, que vale na hora.</p></div></div>
 
   <h2>O comando memstat</h2>
   <p>Este comando mostra quanto cada grupo usa, o alto e o teto de cada um, e a pressão de memória da máquina. Com a nossa máquina travada, a pressão estava em 45%. Em uso normal, ela fica perto de 0%.</p>
   <div class="code"><div class="code-head"><span>bash, na máquina</span><button class="copy">Copiar</button></div><pre>cat &gt; ~/.local/bin/memstat &lt;&lt;'EOF'
 #!/bin/sh
 # Mostra quanto cada grupo de memória usa, os limites dele e a pressão de memória da máquina.
-# Lista os slices com teto, como o dos agentes, e o system.slice.
+# Lista os slices com teto ou memória protegida, como o dos agentes e o dos serviços, e o system.slice.
 mb() { case "$1" in max) echo "sem teto" ;; *) echo "$(( $1 / 1048576 )) MB" ;; esac; }
 for p in /sys/fs/cgroup/*.slice; do
     cg=${p##*/}
     [ -f "$p/memory.max" ] || continue
-    [ "$(cat "$p/memory.max")" = max ] &amp;&amp; [ "$cg" != system.slice ] &amp;&amp; continue
+    [ "$(cat "$p/memory.max")" = max ] &amp;&amp; [ "$(cat "$p/memory.low")" = 0 ] &amp;&amp; [ "$cg" != system.slice ] &amp;&amp; continue
     printf '%-24s usa %-8s swap %-8s alto %-9s teto %s\n' "$cg" "$(mb "$(cat "$p/memory.current")")" \
         "$(mb "$(cat "$p/memory.swap.current" 2&gt;/dev/null || echo 0)")" "$(mb "$(cat "$p/memory.high")")" \
         "$(mb "$(cat "$p/memory.max")")"

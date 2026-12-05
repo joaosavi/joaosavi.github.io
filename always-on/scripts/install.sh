@@ -12,7 +12,8 @@
 # O que ele escreve, e nada além disto. <orq> é o ORCHESTRATOR e <slice> o SLICE do config.env.
 #
 #   Com sudo, em /etc/systemd/system:
-#     <slice>.slice                 teto de memória dos agentes somados
+#     <slice>.slice                 teto de memória dos agentes somados, com peso de CPU 50
+#     services.slice                o servidor do T3 Code e o tick, com peso de CPU 500 e memória protegida
 #     t3code.service                o servidor do T3 Code em 127.0.0.1:<T3_PORT>, ligado no boot
 #     agent-tick.service e .timer   de 2 em 2 minutos
 #   Com sudo, fora do systemd:
@@ -44,6 +45,7 @@ ORCHESTRATOR=${ORCHESTRATOR:-$USER}
 SLICE=${SLICE:-agents}
 SWAP_GB=${SWAP_GB:-8}
 SYSTEM_MB=${SYSTEM_MB:-1024}
+SERVICES_MB=${SERVICES_MB:-512}
 T3_PORT=${T3_PORT:-3773}
 MODEL=${MODEL:-claude-opus-5-5}
 CHECK=0
@@ -170,18 +172,29 @@ total_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 cg_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
 [ "$cg_max" != max ] && [ $((cg_max / 1048576)) -lt "$total_mb" ] && total_mb=$((cg_max / 1048576))
 swap_mb=$(awk '/SwapTotal/ {print int($2/1024)}' /proc/meminfo)
-max_mb=$((total_mb - SYSTEM_MB))
+max_mb=$((total_mb - SYSTEM_MB - SERVICES_MB))
 high_mb=$((max_mb - 512))
 [ "$high_mb" -gt 512 ] || die "a máquina tem $total_mb MB, pouco para o slice dos agentes"
-echo "  memória $total_mb MB: agentes até $max_mb MB, lentos acima de $high_mb MB"
+echo "  memória $total_mb MB: agentes até $max_mb MB, lentos acima de $high_mb MB; serviços com $SERVICES_MB MB protegidos"
 put "$UNITS/$SLICE.slice" root 644 <<EOF
 [Unit]
 Description=Sessões do Claude Code, com teto de memória somado
 
 [Slice]
+CPUWeight=50
 MemoryHigh=${high_mb}M
 MemoryMax=${max_mb}M
 MemorySwapMax=$((swap_mb / 2))M
+EOF
+# O servidor do T3 Code e o tick respondem na hora com os agentes no teto: o peso os põe antes na CPU, e a memória
+# protegida faz o kernel tirar memória dos agentes antes de tirar deles.
+put "$UNITS/services.slice" root 644 <<EOF
+[Unit]
+Description=Serviços que respondem na hora, com prioridade sobre os agentes
+
+[Slice]
+CPUWeight=500
+MemoryLow=${SERVICES_MB}M
 EOF
 
 step "Comandos em $BIN"
@@ -251,6 +264,7 @@ Environment=T3CODE_PORT=$T3_PORT
 Environment=T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=false
 Environment=PATH=$BIN:/usr/local/bin:/usr/bin:/bin
 # Só o servidor. As threads sobem pelo claude-capped, cada uma num scope do slice dos agentes.
+Slice=services.slice
 MemoryHigh=768M
 MemoryMax=1G
 ExecStart=$BIN/t3 serve
@@ -308,7 +322,7 @@ After=t3code.service
 Type=oneshot
 User=$USER
 # Fora do slice dos agentes: com ele no teto, o tick ainda roda.
-Slice=system.slice
+Slice=services.slice
 MemoryMax=256M
 TimeoutStartSec=10min
 Environment=PATH=$BIN:/usr/local/bin:/usr/bin:/bin

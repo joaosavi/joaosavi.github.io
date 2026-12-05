@@ -34,7 +34,7 @@ Escolha o nome do slice e calcule os números a partir da memória da máquina:
 
 | Valor | Como calcular |
 | --- | --- | 
-| `<teto>` | O total do `free -m` menos 1 GiB do sistema e do Docker (https://www.docker.com/). Desconte mais se os containers do projeto usam mais que isso | 
+| `<teto>` | O total do `free -m` menos 1 GiB do sistema e do Docker (https://www.docker.com/) e menos a memória protegida dos serviços (abaixo, em O slice dos serviços). Desconte mais se os containers do projeto usam mais que isso | 
 | `<alto>` | `<teto>` menos uns 512 MB. Acima dele, o grupo fica lento e empurra memória para o swap antes de bater no teto | 
 | `<swap-agentes>` | Até metade do swap, para sobrar swap ao resto da máquina | 
 | Teto de cada projeto | Quanto o comando mais pesado do projeto usa, mais uns 500 MB da sessão. Um typecheck grande de TypeScript passa de 1 GB |  
@@ -46,6 +46,7 @@ sudo tee /etc/systemd/system/<slice>.slice > /dev/null <<'EOF'
 Description=Sessões do Claude Code, com teto de memória somado
 
 [Slice]
+CPUWeight=50
 MemoryHigh=<alto>
 MemoryMax=<teto>
 MemorySwapMax=<swap-agentes>
@@ -53,10 +54,36 @@ EOF
 sudo systemctl daemon-reload
 ```
 
-O `claude-capped`, o Claude Code que o T3 Code chama em cada thread, sobe o orquestrador e cada agente dentro desse slice, com o teto de cada um, como em Como montar o orquestrador e os agentes (txt/orquestrador.txt). O servidor do T3 fica fora dele, no `t3code.service`, com teto próprio. 
+O `claude-capped`, o Claude Code que o T3 Code chama em cada thread, sobe o orquestrador e cada agente dentro desse slice, com o teto de cada um, como em Como montar o orquestrador e os agentes (txt/orquestrador.txt). O servidor do T3 fica fora dele, no `t3code.service`, com teto próprio, no slice dos serviços. 
 
 Sem OOMPolicy=continue
 O padrão do systemd é `stop`: quando o kernel mata um processo do serviço, o systemd derruba o serviço inteiro, com todas as sessões. Ponha `OOMPolicy=continue` em toda unit e todo scope de sessão, como o `claude-capped` faz em cada thread. 
+
+## O slice dos serviços 
+O servidor do T3 Code, o tick e os bots que você puser na máquina precisam responder na hora, com os agentes enchendo a CPU e a memória. Quando falta memória, o kernel tira primeiro a do processo parado há mais tempo, e um bot parado é o primeiro a ir ao swap: o clique seguinte espera o disco trazer a página de volta. O Discord (https://discord.com/developers/docs/interactions/receiving-and-responding) dá 3 segundos para o bot responder a um clique. Ponha os serviços num slice próprio, com dois valores: 
+
+| Valor | O que faz |
+| --- | --- | 
+| `CPUWeight` | A vez na CPU quando ela falta: 500 nos serviços contra 50 nos agentes, e o serviço roda antes. Não reserva CPU parada | 
+| `MemoryLow` | Memória protegida: o kernel tira memória dos outros grupos antes de tirar desta. Use o que os serviços usam parados, que o `memstat` mostra |  
+
+bash, na máquina
+```
+sudo tee /etc/systemd/system/services.slice > /dev/null <<'EOF'
+[Unit]
+Description=Serviços que respondem na hora, com prioridade sobre os agentes
+
+[Slice]
+CPUWeight=500
+MemoryLow=<protegida>
+EOF
+sudo systemctl daemon-reload
+```
+
+Em cada unit de serviço, ponha `Slice=services.slice` na seção `[Service]` e reinicie a unit: o slice só vale na partida. O instalador faz isso com o `t3code.service` e o tick, com 512 MB protegidos (`SERVICES_MB` no `config.env`). Nome de slice sem hífen: o systemd lê `a-b.slice` como filho de `a.slice`. 
+
+Num container, a proteção depende do host
+O kernel limita a memória protegida de cada grupo à do grupo de cima. Num container LXD (https://canonical.com/lxd), o de cima é o próprio container, que nasce com `memory.low` zero no host: sem mudar isso, a pressão de memória do host passa por cima do `MemoryLow` de dentro. No host, grave a soma do `MemoryLow` de dentro, em bytes, junto das linhas que o `raw.lxc` já tem: `lxc config set <container> raw.lxc 'lxc.cgroup2.memory.low = <bytes>'`, que vale na partida, e `echo <bytes> | sudo tee /sys/fs/cgroup/lxc.payload.<container>/memory.low`, que vale na hora. 
 
 ## O comando memstat 
 Este comando mostra quanto cada grupo usa, o alto e o teto de cada um, e a pressão de memória da máquina. Com a nossa máquina travada, a pressão estava em 45%. Em uso normal, ela fica perto de 0%. 
@@ -66,12 +93,12 @@ bash, na máquina
 cat > ~/.local/bin/memstat <<'EOF'
 #!/bin/sh
 # Mostra quanto cada grupo de memória usa, os limites dele e a pressão de memória da máquina.
-# Lista os slices com teto, como o dos agentes, e o system.slice.
+# Lista os slices com teto ou memória protegida, como o dos agentes e o dos serviços, e o system.slice.
 mb() { case "$1" in max) echo "sem teto" ;; *) echo "$(( $1 / 1048576 )) MB" ;; esac; }
 for p in /sys/fs/cgroup/*.slice; do
     cg=${p##*/}
     [ -f "$p/memory.max" ] || continue
-    [ "$(cat "$p/memory.max")" = max ] && [ "$cg" != system.slice ] && continue
+    [ "$(cat "$p/memory.max")" = max ] && [ "$(cat "$p/memory.low")" = 0 ] && [ "$cg" != system.slice ] && continue
     printf '%-24s usa %-8s swap %-8s alto %-9s teto %s\n' "$cg" "$(mb "$(cat "$p/memory.current")")" \
         "$(mb "$(cat "$p/memory.swap.current" 2>/dev/null || echo 0)")" "$(mb "$(cat "$p/memory.high")")" \
         "$(mb "$(cat "$p/memory.max")")"
