@@ -1864,7 +1864,7 @@ sudo systemctl daemon-reload</pre></div>
   <div class="table-wrap"><table>
     <tr><th>Valor</th><th>O que faz</th></tr>
     <tr><td><code>CPUWeight</code></td><td>A vez na CPU quando ela falta: 500 nos serviços contra 50 nos agentes, e o serviço roda antes. Não reserva CPU parada</td></tr>
-    <tr><td><code>MemoryLow</code></td><td>Memória protegida: o kernel tira memória dos outros grupos antes de tirar desta. Use o que os serviços usam parados, que o <code>memstat</code> mostra</td></tr>
+    <tr><td><code>MemoryLow</code></td><td>Memória protegida: o kernel tira memória dos outros grupos antes de tirar desta. Use o que o <code>memstat</code> mostra para os serviços logo depois de reiniciá-los, quando eles usam mais. A proteção cede quando não há outra memória para tirar, e por isso o slice dos agentes precisa de swap</td></tr>
   </table></div>
   <div class="code"><div class="code-head"><span>bash, na máquina</span><button class="copy">Copiar</button></div><pre>sudo tee /etc/systemd/system/services.slice &gt; /dev/null &lt;&lt;'EOF'
 [Unit]

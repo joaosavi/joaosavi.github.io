@@ -65,7 +65,7 @@ O servidor do T3 Code, o tick e os bots que você puser na máquina precisam res
 | Valor | O que faz |
 | --- | --- | 
 | `CPUWeight` | A vez na CPU quando ela falta: 500 nos serviços contra 50 nos agentes, e o serviço roda antes. Não reserva CPU parada | 
-| `MemoryLow` | Memória protegida: o kernel tira memória dos outros grupos antes de tirar desta. Use o que os serviços usam parados, que o `memstat` mostra |  
+| `MemoryLow` | Memória protegida: o kernel tira memória dos outros grupos antes de tirar desta. Use o que o `memstat` mostra para os serviços logo depois de reiniciá-los, quando eles usam mais. A proteção cede quando não há outra memória para tirar, e por isso o slice dos agentes precisa de swap |  
 
 bash, na máquina
 ```
