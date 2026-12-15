@@ -1105,7 +1105,7 @@ sudo systemctl reload caddy</pre></div>
   <div class="crumb">Canais e ferramentas</div>
   <h1>Como dar ao agente e-mail, conectores e ferramentas</h1>
   <div class="page-actions"><button type="button" class="pa-copy" data-agent="ferramentas">Copiar para o agente</button><a href="txt/ferramentas.txt">Ver em texto</a><button type="button" class="pa-vals">Meus valores</button></div><img class="page-art" data-src="img/ferramentas.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
-  <p class="lead">Depois da montagem básica, ligue os conectores da sua conta do Claude, um e-mail só do agente e as ferramentas de linha de comando. O agente é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina.</p>
+  <p class="lead">Depois da montagem básica, ligue os conectores da sua conta do Claude, um e-mail só do agente, as ferramentas de linha de comando e um leitor de páginas que roda na máquina, sem conta. O agente é a sessão do <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> que trabalha na máquina.</p>
 
   <h2>Conectores do claude.ai</h2>
   <p>Os conectores que você liga em <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">claude.ai/settings/connectors</a>, como <a href="https://www.google.com/gmail/about/" target="_blank" rel="noopener">Gmail</a>, <a href="https://www.google.com/drive/" target="_blank" rel="noopener">Drive</a>, <a href="https://slack.com/" target="_blank" rel="noopener">Slack</a> e <a href="https://www.notion.com/" target="_blank" rel="noopener">Notion</a>, aparecem nas sessões da máquina, porque elas entram com a sua conta, e agem em seu nome. Para impedir um agente de ler o seu e-mail, bloqueie o conector na sessão dele com <code>--disallowedTools</code>.</p>
@@ -1121,6 +1121,84 @@ sudo systemctl reload caddy</pre></div>
     <li>Um gerenciador de linguagem para cada stack, como <code>uv</code> para <a href="https://www.python.org/" target="_blank" rel="noopener">Python</a> e <code>nvm</code> para <a href="https://nodejs.org/" target="_blank" rel="noopener">Node</a>. Peça ao agente para instalar o que o projeto pedir.</li>
     <li>O MCP do <a href="https://context7.com" target="_blank" rel="noopener">Context7</a>, que dá ao agente a documentação atual das bibliotecas.</li>
   </ul>
+
+  <h2>Ler páginas e sites com o Firecrawl local</h2>
+  <p>O <a href="https://github.com/firecrawl/firecrawl/tree/main/apps/local" target="_blank" rel="noopener">Firecrawl Local</a> é um binário só que lê uma página e devolve o texto em markdown, percorre um site inteiro (crawl) e lista os endereços dele (map), na própria máquina. Ele não pede conta nem gasta crédito, ao contrário do <a href="https://www.firecrawl.dev" target="_blank" rel="noopener">Firecrawl</a> da nuvem, que cobra por chamada. Medido numa VPS arm64 de 2 CPUs: 14 MB parado, 83 MB num crawl de 100 páginas e 0,2 s para ler uma página sem JavaScript. Sem um Chrome na máquina ele não roda JavaScript: a página que monta com JavaScript volta com o texto da leitura simples e um aviso, e vai ao <a href="#navegador">navegador</a>.</p>
+  <ol class="steps">
+    <li><b>Montar o binário</b>O build compila em <a href="https://www.rust-lang.org" target="_blank" rel="noopener">Rust</a>, leva uns 4 minutos e chega a 3,8 GB de memória. Numa máquina com menos folga, monte noutra da mesma arquitetura (arm64 ou x86_64) com glibc igual ou mais velha que a da VPS, e copie o binário para <code>~/.local/bin</code>: a VPS recusa binário montado com glibc mais nova. O <code>ldd --version</code> nas duas máquinas mostra a versão da glibc.
+  <div class="code"><div class="code-head"><span>bash, na máquina que monta</span><button class="copy">Copiar</button></div><pre>sudo apt install -y build-essential
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+. "$HOME/.cargo/env"
+cargo install firecrawl-local --locked --root ~/.local
+firecrawl-local --version</pre></div></li>
+    <li><b>Rodar como serviço</b>O <code>serve</code> responde a API do Firecrawl na porta 3002, só no loopback, o endereço 127.0.0.1 que só a própria máquina alcança. Ele recusa ler endereço privado da rede. Página que recusa a VPS vai à nuvem do Firecrawl sem conta e sem crédito (<code>FIRECRAWL_CLOUD=auto</code>), e a resposta traz <code>"source": "firecrawl-cloud"</code>. O <code>PATH</code> curto deixa de fora o Chrome do <a href="https://playwright.dev" target="_blank" rel="noopener">Playwright</a>, que gastaria uns 300 MB por página com JavaScript. O <code>services.slice</code> é o de <a href="#memoria">Como pôr teto de memória nos agentes</a>; sem ele, tire a linha.
+  <div class="code"><div class="code-head"><span>bash, na VPS</span><button class="copy">Copiar</button></div><pre>sudo tee /etc/systemd/system/firecrawl-local.service &gt; /dev/null &lt;&lt;EOF
+[Unit]
+Description=Firecrawl local em 127.0.0.1:3002
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$USER
+Environment=HOME=$HOME
+Environment=FIRECRAWL_CLOUD=auto
+Environment=FIRECRAWL_LOCAL_BROWSER=auto
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Slice=services.slice
+MemoryHigh=192M
+MemoryMax=384M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ExecStart=$HOME/.local/bin/firecrawl-local serve --host 127.0.0.1 --port 3002
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now firecrawl-local
+curl -s http://127.0.0.1:3002/health</pre></div>O <code>/health</code> responde <code>{"status":"ok","engine":"firecrawl-local",…}</code>. Crawl que passa do teto de memória faz o kernel matar o processo, e a unit volta em 10 s.</li>
+    <li><b>Ligar ao Claude Code</b>O agente chega ao serviço pelo <a href="https://www.npmjs.com/package/firecrawl-mcp" target="_blank" rel="noopener"><code>firecrawl-mcp</code></a>, o servidor MCP oficial do Firecrawl, com a versão fixa e o endereço local. MCP é o protocolo que dá ferramentas ao agente. A chave é fictícia: o <code>serve</code> no loopback não pede chave, e o pacote não sobe sem uma. O subcomando <code>firecrawl-local mcp</code> faz o mesmo, mas baixa o pacote sem versão a cada abertura e passa a ele todo o ambiente da sessão.
+  <div class="code"><div class="code-head"><span>bash, na VPS</span><button class="copy">Copiar</button></div><pre>claude mcp add -s user firecrawl-local \
+  -e FIRECRAWL_API_URL=http://127.0.0.1:3002 -e FIRECRAWL_API_KEY=fc-local \
+  -- npx -y firecrawl-mcp@3.42.0</pre></div>O pacote traz 34 ferramentas, e só 4 rodam na máquina: <code>firecrawl_scrape</code>, <code>firecrawl_map</code>, <code>firecrawl_crawl</code> e <code>firecrawl_check_crawl_status</code>. As outras, como busca, agent e monitor, o <code>serve</code> repassa à nuvem sem conta, e o agente acharia que usou uma conta. Corte-as no <code>permissions.deny</code> do <code>~/.claude/settings.json</code>:
+  <div class="code"><div class="code-head"><span>bash, na VPS</span><button class="copy">Copiar</button></div><pre>f=~/.claude/settings.json; [ -f "$f" ] || echo '{}' &gt; "$f"
+deny=$(for t in firecrawl_search alexandria_library_search alexandria_library_read firecrawl_save_skill \
+  firecrawl_search_feedback firecrawl_feedback firecrawl_agent firecrawl_agent_status firecrawl_interact \
+  firecrawl_interact_stop firecrawl_parse firecrawl_monitor_create firecrawl_monitor_list firecrawl_monitor_get \
+  firecrawl_monitor_update firecrawl_monitor_delete firecrawl_monitor_run firecrawl_monitor_checks \
+  firecrawl_monitor_check firecrawl_research_search_papers firecrawl_research_inspect_paper \
+  firecrawl_research_related_papers firecrawl_research_read_paper firecrawl_research_lookup_protein \
+  firecrawl_developer_search firecrawl_gov_search people_company_search people_company_enrich jobs_search \
+  firecrawl_credit_usage; do echo "mcp__firecrawl-local__$t"; done | jq -R . | jq -s .)
+jq --argjson d "$deny" '.permissions.deny = ((.permissions.deny // []) + $d | unique)' "$f" &gt; "$f.new" &amp;&amp; mv "$f.new" "$f"</pre></div>Ao trocar a versão do pacote, compare a lista de ferramentas da versão nova com a de cima: ferramenta nova entra visível.</li>
+    <li><b>Ler um site inteiro</b>O <code>firecrawl_crawl</code> espera o crawl acabar e devolve todas as páginas numa resposta só: 100 páginas de documentação deram 7 MB, que não cabem no contexto do agente. Para um site, peça o <code>firecrawl_map</code>, ou o crawl com <code>formats: ["links"]</code> (0,5 MB nas mesmas 100 páginas), e depois o <code>firecrawl_scrape</code> só das páginas que importam.</li>
+  </ol>
+
+  <h2>A ordem da pesquisa</h2>
+  <p>Com o Firecrawl local, o agente pesquisa na web nesta ordem, e passa ao passo seguinte quando o anterior não serve:</p>
+  <div class="table-wrap stack"><table>
+    <tr><th>Passo</th><th>Para</th><th>Custo</th></tr>
+    <tr class="rec"><td data-label="Passo">WebSearch e <code>curl</code></td><td data-label="Para">Achar a página, e ler página e API que respondem ao <code>curl</code></td><td data-label="Custo">Nenhum</td></tr>
+    <tr><td data-label="Passo">Firecrawl local</td><td data-label="Para">Página que recusa o <code>curl</code> ou que volta melhor em markdown, e o site inteiro</td><td data-label="Custo">Nenhum</td></tr>
+    <tr><td data-label="Passo"><a href="#navegador">Navegador</a></td><td data-label="Para">Página que só monta com JavaScript, login e clique</td><td data-label="Custo">Mais memória e tempo</td></tr>
+    <tr><td data-label="Passo">Firecrawl da nuvem, se você tem conta</td><td data-label="Para">Só a busca na web; a leitura de página fica com o local</td><td data-label="Custo">Crédito por chamada</td></tr>
+  </table></div>
+  <p>Escreva a ordem no <code>~/.claude/CLAUDE.md</code> da máquina, que toda sessão lê ao começar:</p>
+  <div class="code"><div class="code-head"><span>bash, na VPS</span><button class="copy">Copiar</button></div><pre>cat &gt;&gt; ~/.claude/CLAUDE.md &lt;&lt;'EOF'
+
+# Pesquisa na web
+
+Siga esta ordem e passe ao passo seguinte quando o anterior não servir:
+
+1. WebSearch para achar a página, e `curl` para página e API.
+2. O MCP `firecrawl-local` para a página que bloqueia o `curl` ou volta melhor em markdown, e para o site inteiro: `firecrawl_map`, ou `firecrawl_crawl` com `formats: ["links"]`, e depois `firecrawl_scrape` das páginas que importam. Não gasta crédito.
+3. O navegador para a página que só monta com JavaScript (o Firecrawl local devolve o aviso "This page builds its content with JavaScript"), para login e para clique.
+4. O Firecrawl da nuvem, que gasta crédito, só para busca.
+EOF</pre></div>
+  <p>Para conferir, peça ao agente numa sessão nova: "leia https://example.com com o firecrawl-local e me diga o título e o source". A resposta diz "Example Domain" e <code>local</code>.</p>
   <button type="button" class="done-btn" data-done="ferramentas">Marquei como feito</button>
 </article>
 
